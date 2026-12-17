@@ -1,6 +1,6 @@
 # Changelog
-このBOTの更新を追跡するための更新ログ。   
-変更をコミットする場合は`Unreleased`に更新内容を追記してください。  
+このBOTの更新を追跡するための更新ログ。
+変更をコミットする場合は`Unreleased`に更新内容を追記してください。
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)に従って記述をお願い致します。
 
 ## [Unreleased]
