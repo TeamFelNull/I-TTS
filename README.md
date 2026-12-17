@@ -26,8 +26,8 @@ VOICEVOXとCOEIROINK、SHAREVOXは自分でエンジンを起動しておく必�
 - Java25
 - [LavaPlayer](https://github.com/walkyst/lavaplayer-fork)と[JDA](https://github.com/DV8FromTheWorld/JDA)、[JDAVE](https://github.com/MinnDevelopment/jdave)が対応しているプラットフォーム
 
-Windows(amd64)とLinux(amd64,arm64)で動作確認済み。  
-Linuxで動作させる場合は、GLIBCXX_3.4.32 および GLIBC_2.38 を含む Debian 13 または Ubuntu 24.04 以降を使用してください。  
+Windows(amd64)とLinux(amd64,arm64)で動作確認済み。
+Linuxで動作させる場合は、GLIBCXX_3.4.32 および GLIBC_2.38 を含む Debian 13 または Ubuntu 24.04 以降を使用してください。
 VOICEVOXとCOEIROINK、SHAREVOXを利用する場合はそれぞれが対応してる環境が必要です。
 
 ## 起動方法
@@ -44,14 +44,35 @@ java -jar itts-selfhost-2.0.0.jar
 java25のディレクトリ\bin\java.exe -jar itts-selfhost-2.0.0.jar
 ```
 
-初回起動時はコンフィグが起動ディレクトリ内に生成され停止します。  
+初回起動時はコンフィグが起動ディレクトリ内に生成され停止します。
 コンフィグにBOTトークンなどを記述し、もう一度起動してください。
+
+## 開発環境
+
+ソースからビルドするには、Git と JDK 25 をインストールし、`JAVA_HOME` を JDK 25 のインストール先（`bin` の親ディレクトリ）に設定してください。Gradle はリポジトリに含まれる Gradle Wrapper が取得します。初回は Gradle と依存ライブラリのダウンロードにインターネット接続が必要です。
+
+```bash
+git clone https://github.com/TeamFelnull/I-TTS.git
+cd I-TTS
+```
+
+クローン先で、使っているシェルに合ったコマンドを実行してください。ビルドにはテストと Checkstyle が含まれます。Discord の BOT トークンや音声合成エンジンは、ビルドやテストには不要です。
+
+| 作業 | Windows (PowerShell) | Linux / macOS |
+| --- | --- | --- |
+| ビルド | `.\gradlew.bat build` | `./gradlew build` |
+| テストのみ | `.\gradlew.bat test` | `./gradlew test` |
+| 実行用 JAR の作成のみ | `.\gradlew.bat :selfhost:shadowJar` | `./gradlew :selfhost:shadowJar` |
+
+ビルドまたは `:selfhost:shadowJar` を実行すると、通常のローカル環境では `selfhost/build/libs/itts-selfhost-NONE.jar` が生成されます。BOT を実際に起動する場合は、[起動方法](#起動方法)に従って BOT トークンを設定し、利用する音声合成エンジンを用意してください。
+
+Java のバージョンエラーが出る場合は、Wrapper に `--version` を渡して `Daemon JVM` が JDK 25 を指しているか確認してください。IDE から実行する場合は、IDE の Gradle JVM にも JDK 25 を指定してください。
 
 ## コンフィグ
 
 ### BOT
 
-起動時に生成されるconfig.json5で指定可能です。  
+起動時に生成されるconfig.json5で指定可能です。
 起動後は変更不可です。
 
 * "bot_token" BOTのトークン
@@ -79,7 +100,7 @@ java25のディレクトリ\bin\java.exe -jar itts-selfhost-2.0.0.jar
 
 ## コマンド
 
-一部のコマンドは初期状態でサーバー管理者のみ利用可能です。  
+一部のコマンドは初期状態でサーバー管理者のみ利用可能です。
 サーバー管理者以外が利用したい場合はサーバーでスラッシュコマンドの権限を指定する必要があります。
 
 * /join 読み上げBOTをVCに呼び出す、チャンネル指定可能(未指定の場合は自分が接続してるVC)

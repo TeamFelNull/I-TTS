@@ -1,20 +1,26 @@
 # Changelog
 
-このBOTの更新を追跡するための更新ログ。   
-変更をコミットする場合は`Unreleased`に更新内容を追記してください。  
+このBOTの更新を追跡するための更新ログ。
+変更をコミットする場合は`Unreleased`に更新内容を追記してください。
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)に従って記述をお願い致します。
 
 ## [Unreleased]
 
 ### Added
 
+- READMEに開発環境の準備とビルド手順を追加
+
 ### Changed
+
+- Gradleの実行にJDK 25を必須化
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- LinuxやmacOSでクローン直後にGradle Wrapperを実行できない問題を修正
 
 ### Security
 
