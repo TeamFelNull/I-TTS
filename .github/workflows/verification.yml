@@ -30,7 +30,4 @@ jobs:
 
       - name: Build # ビルド
         shell: bash
-        run: |
-          chmod +x gradlew
-          chmod -R +X gradle
-          ./gradlew build --stacktrace
+        run: ./gradlew build --stacktrace

@@ -7,6 +7,8 @@
 
 ### Added
 
+- READMEに開発環境の準備とビルド手順を追加
+
 ### Changed
 
 ### Deprecated
@@ -14,6 +16,9 @@
 ### Removed
 
 ### Fixed
+
+- LinuxやmacOSでクローン直後にGradle Wrapperを実行できない問題を修正
+- JDK 25が未導入の環境でビルド時の自動取得に失敗する問題を修正
 
 ### Security
 

@@ -30,10 +30,7 @@ jobs:
 
       - name: Gradle Check #Gradle動作確認
         shell: bash
-        run: |
-          chmod +x gradlew
-          chmod -R +X gradle
-          ./gradlew check
+        run: ./gradlew check
 
       - name: Generate Changelog #更新ログ生成
         shell: bash
@@ -106,10 +103,7 @@ jobs:
 
       - name: Gradle Check #Gradle動作確認
         shell: bash
-        run: |
-          chmod +x gradlew
-          chmod -R +X gradle
-          ./gradlew check
+        run: ./gradlew check
 
       - name: Generate Changelog #チェンジログ生成してコミット
         shell: bash
