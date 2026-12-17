@@ -13,20 +13,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup JDK # JDKセットアップ
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'corretto'
           java-version: '25'
+          problem-matcher: true
 
       - name: Setup Gradle # Gradleセットアップ
-        uses: gradle/gradle-build-action@v3
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-home-cache-cleanup: true
+          cache-cleanup: on-success
 
       - name: Gradle Check # Gradle動作確認
         shell: bash
@@ -63,18 +64,18 @@ jobs:
           cp -r ../selfhost/build/libs/. ./
 
       - name: Generate Hash # リリースするファイルのハッシュファイルを生成
-        uses: TeamFelnull/actions-reusable-workflows/.github/actions/hashing-directory@master
+        uses: TeamFelnull/actions-reusable-workflows/.github/actions/hashing-directory@322326d447aaf1f2b65c83d341d76d1de1c4125f
         with:
           directory_path: "${{ github.workspace }}/release"
 
       - name: Upload Artifact # アーティファクトをアップロード
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: releases
           path: release/*
 
       - name: GitHub Releases # GitHubにリリース
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           body_path: LATEST_CHANGELOG.md
           files: release/*
@@ -86,20 +87,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup JDK # JDKセットアップ
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'corretto'
           java-version: '25'
+          problem-matcher: true
 
       - name: Setup Gradle # Gradleセットアップ
-        uses: gradle/gradle-build-action@v3
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-home-cache-cleanup: true
+          cache-cleanup: on-success
 
       - name: Gradle Check # Gradle動作確認
         shell: bash
