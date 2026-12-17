@@ -49,7 +49,7 @@ java25のディレクトリ\bin\java.exe -jar itts-selfhost-2.0.0.jar
 
 ## 開発環境
 
-ソースからビルドするには、Git と JDK 21 または JDK 25 を用意してください。Gradle はリポジトリに含まれる Gradle Wrapper が取得します。JDK 21 で始める場合、ビルドに必要な JDK 25 は Gradle が自動で取得します。初回は Gradle、依存ライブラリ、必要に応じて JDK 25 をダウンロードするため、インターネット接続が必要です。
+ソースからビルドするには、Git と JDK 25 をインストールし、`JAVA_HOME` を JDK 25 のインストール先（`bin` の親ディレクトリ）に設定してください。Gradle はリポジトリに含まれる Gradle Wrapper が取得します。初回は Gradle と依存ライブラリのダウンロードにインターネット接続が必要です。
 
 ```bash
 git clone https://github.com/TeamFelnull/I-TTS.git
@@ -66,7 +66,7 @@ cd I-TTS
 
 ビルドまたは `:selfhost:shadowJar` を実行すると、通常のローカル環境では `selfhost/build/libs/itts-selfhost-NONE.jar` が生成されます。BOT を実際に起動する場合は、[起動方法](#起動方法)に従って BOT トークンを設定し、利用する音声合成エンジンを用意してください。
 
-Gradle が Java を見つけられないときや意図しない Java を使っているときは、`JAVA_HOME` を JDK 25 のインストール先（`bin` の親ディレクトリ）に設定し、Wrapper に `--version` を渡して使用中の Java を確認してください。
+Java のバージョンエラーが出る場合は、Wrapper に `--version` を渡して `Daemon JVM` が JDK 25 を指しているか確認してください。IDE から実行する場合は、IDE の Gradle JVM にも JDK 25 を指定してください。
 
 ## コンフィグ
 
