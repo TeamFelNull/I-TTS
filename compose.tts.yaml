@@ -1,0 +1,21 @@
+name: itts-tts-dev
+services:
+  voicevox:
+    image: voicevox/voicevox_engine:cpu-0.26.2@sha256:5bab72a79a45f2ad899a531200042800e149670d3b2ad7a5a1d66e5671ddfd3b
+    ports:
+      - "127.0.0.1:${VOICEVOX_PORT:-50021}:50021"
+  coeiroink:
+    profiles: [coeiroink]
+    platform: linux/amd64
+    build:
+      context: ./docker/tts/coeiroink
+    init: true
+    volumes:
+      - type: bind
+        source: ./docker/tts/coeiroink/distribution
+        target: /opt/coeiroink
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:${COEIROINK_PORT:-50032}:50033"

@@ -47,6 +47,30 @@ java25のディレクトリ\bin\java.exe -jar itts-selfhost-2.0.0.jar
 初回起動時はコンフィグが起動ディレクトリ内に生成され停止します。  
 コンフィグにBOTトークンなどを記述し、もう一度起動してください。
 
+## 読み上げエンジンをローカルで試す
+
+Linux では Docker Engine と Compose、Windows では Docker Desktop の Linux コンテナを使います。以下はリポジトリ直下で実行します。I-TTS 本体はホスト側の IDE やターミナルから起動します。
+
+```sh
+docker compose -f compose.tts.yaml up -d voicevox
+```
+
+ブラウザーで [VOICEVOX の話者一覧](http://127.0.0.1:50021/speakers) が表示されれば、Discord に接続しなくてもエンジンの起動を確認できます。BOT で使うには、生成済みの `config.json5` の `voicevox` で `enable: true`、`api_url: ["http://127.0.0.1:50021"]` を設定します。
+
+COEIROINK は試験的に対応しています。各自が [公式配布ページ](https://coeiroink.com/download) から Linux CPU 版（x86_64）を取得し、展開したパッケージの中身を `docker/tts/coeiroink/distribution/` に置きます。直下に `engine/engine` と `speaker_info/` が来るようにしてください。Linux で実行権限が付いていない場合は `chmod +x docker/tts/coeiroink/distribution/engine/engine` を実行してください。エンジンと話者データは読み取り専用でマウントし、Docker イメージには含めません。
+
+```sh
+docker compose -f compose.tts.yaml up --build -d coeiroink
+```
+
+[COEIROINK の話者一覧](http://127.0.0.1:50032/v1/speakers) で確認できます。`config.json5` の `coeirolnk` で `enable: true`、`api_url: ["http://127.0.0.1:50032"]` を設定してください。`/v1` は I-TTS が付けます。
+
+どちらもホストの `127.0.0.1` にのみ公開します。ポートが既に使われている場合は、`VOICEVOX_PORT` または `COEIROINK_PORT` を環境変数で指定し、I-TTS の接続先も合わせて変更してください。終了時は次のコマンドで停止します。
+
+```sh
+docker compose -f compose.tts.yaml --profile coeiroink down
+```
+
 ## コンフィグ
 
 ### BOT
