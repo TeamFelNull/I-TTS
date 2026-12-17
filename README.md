@@ -57,7 +57,7 @@ docker compose -f compose.tts.yaml up -d voicevox
 
 ブラウザーで [VOICEVOX の話者一覧](http://127.0.0.1:50021/speakers) が表示されれば、Discord に接続しなくてもエンジンの起動を確認できます。BOT で使うには、生成済みの `config.json5` の `voicevox` で `enable: true`、`api_url: ["http://127.0.0.1:50021"]` を設定します。
 
-COEIROINK は試験的に対応しています。各自が [公式配布ページ](https://coeiroink.com/download) から Linux CPU 版（x86_64）を取得し、展開したパッケージの中身を `docker/tts/coeiroink/distribution/` に置きます。直下に `engine/engine` と `speaker_info/` が来るようにしてください。Linux で実行権限が付いていない場合は `chmod +x docker/tts/coeiroink/distribution/engine/engine` を実行してください。エンジンと話者データは読み取り専用でマウントし、Docker イメージには含めません。
+COEIROINK を使う場合は、[公式配布ページ](https://coeiroink.com/download) から Linux CPU 版（x86_64）を取得し、展開したパッケージの中身を `docker/tts/coeiroink/distribution/` に置きます。直下に `engine/engine` と `speaker_info/` が来るようにしてください。Linux で実行権限が付いていない場合は `chmod +x docker/tts/coeiroink/distribution/engine/engine` を実行してください。エンジンと話者データは読み取り専用でマウントし、Docker イメージには含めません。
 
 ```sh
 docker compose -f compose.tts.yaml up --build -d coeiroink
