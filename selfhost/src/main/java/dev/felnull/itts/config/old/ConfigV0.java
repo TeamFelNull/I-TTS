@@ -17,7 +17,6 @@ import java.util.Optional;
  * @param voiceTextConfig VOICETEXT コンフィグ
  * @param voicevoxConfig  VOICEVOX コンフィグ
  * @param coeirolnkConfig COEIROLNK コンフィグ
- * @param sharevoxConfig  SHAREVOX コンフィグ
  */
 public record ConfigV0(
         String botToken,
@@ -25,8 +24,7 @@ public record ConfigV0(
         long cacheTime,
         VoiceTextConfigV0 voiceTextConfig,
         VoicevoxConfigV0 voicevoxConfig,
-        VoicevoxConfigV0 coeirolnkConfig,
-        VoicevoxConfigV0 sharevoxConfig
+        VoicevoxConfigV0 coeirolnkConfig
 ) {
 
     /**
@@ -41,7 +39,6 @@ public record ConfigV0(
             VoiceTextConfigV0 voiceTextConfig = VoiceTextConfigV0.fromJson(Optional.ofNullable(json5.getObject("voice_text")).orElseGet(JsonObject::new));
             VoicevoxConfigV0 voicevoxConfig = VoicevoxConfigV0.fromJson(Optional.ofNullable(json5.getObject("voicevox")).orElseGet(JsonObject::new));
             VoicevoxConfigV0 coeirolnkConfig = VoicevoxConfigV0.fromJson(Optional.ofNullable(json5.getObject("coeirolnk")).orElseGet(JsonObject::new));
-            VoicevoxConfigV0 sharevoxConfig = VoicevoxConfigV0.fromJson(Optional.ofNullable(json5.getObject("sharevox")).orElseGet(JsonObject::new));
 
             return new ConfigV0(
                     botToken,
@@ -49,8 +46,7 @@ public record ConfigV0(
                     cacheTime,
                     voiceTextConfig,
                     voicevoxConfig,
-                    coeirolnkConfig,
-                    sharevoxConfig
+                    coeirolnkConfig
             );
         }
 

@@ -86,7 +86,6 @@ public class InfoCommand extends BaseCommand {
 
         ossEmbedBuilder.addField("VOICEVOX", "voicevox.hiroshiba.jp", false);
         ossEmbedBuilder.addField("COEIROINK", "coeiroink.com", false);
-        ossEmbedBuilder.addField("SHAREVOX", "sharevox.app", false);
 
         ossEmbedBuilder.addField("VoiceTextWebAPI", "cloud.voicetext.jp", false);
 

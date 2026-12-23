@@ -71,13 +71,6 @@ public interface Config {
     VoicevoxConfig getCoeirolnkConfig();
 
     /**
-     * SHAREVOXのコンフィグを取得
-     *
-     * @return SHAREVOXのコンフィグ
-     */
-    VoicevoxConfig getSharevoxConfig();
-
-    /**
      * DBコンフィグ
      *
      * @return DB関係のコンフィグ
