@@ -25,7 +25,6 @@ import java.util.Optional;
  * @param voiceTextConfig  VOICETEXT コンフィグ
  * @param voicevoxConfig   VOICEVOX コンフィグ
  * @param coeirolnkConfig  COEIROLNK コンフィグ
- * @param sharevoxConfig   SHAREVOX コンフィグ
  * @param dataBaseConfig   データベースコンフィグ
  * @param statisticsConfig 統計機能コンフィグ
  */
@@ -36,7 +35,6 @@ public record ConfigImpl(
         VoiceTextConfig voiceTextConfig,
         VoicevoxConfig voicevoxConfig,
         VoicevoxConfig coeirolnkConfig,
-        VoicevoxConfig sharevoxConfig,
         DataBaseConfig dataBaseConfig,
         StatisticsConfig statisticsConfig
 ) implements Config {
@@ -53,7 +51,6 @@ public record ConfigImpl(
             VoiceTextConfig voiceTextConfig = VoiceTextConfigImpl.fromJson(Optional.ofNullable(json5.getObject("voice_text")).orElseGet(JsonObject::new));
             VoicevoxConfig voicevoxConfig = VoicevoxConfigImpl.fromJson(Optional.ofNullable(json5.getObject("voicevox")).orElseGet(JsonObject::new));
             VoicevoxConfig coeirolnkConfig = VoicevoxConfigImpl.fromJson(Optional.ofNullable(json5.getObject("coeirolnk")).orElseGet(JsonObject::new));
-            VoicevoxConfig sharevoxConfig = VoicevoxConfigImpl.fromJson(Optional.ofNullable(json5.getObject("sharevox")).orElseGet(JsonObject::new));
             DataBaseConfig dataBaseConfig = DataBaseConfigImpl.fromJson(Optional.ofNullable(json5.getObject("data_base")).orElseGet(JsonObject::new));
             StatisticsConfig statisticsConfig = StatisticsConfigImpl.fromJson(Optional.ofNullable(json5.getObject("statistics")).orElseGet(JsonObject::new));
 
@@ -64,7 +61,6 @@ public record ConfigImpl(
                     voiceTextConfig,
                     voicevoxConfig,
                     coeirolnkConfig,
-                    sharevoxConfig,
                     dataBaseConfig,
                     statisticsConfig
             );
@@ -82,7 +78,6 @@ public record ConfigImpl(
                     new VoiceTextConfigImpl(configV1.voiceTextConfig().enable(), configV1.voiceTextConfig().apiKey()),
                     new VoicevoxConfigImpl(configV1.voicevoxConfig().enable(), configV1.voicevoxConfig().apiUrls(), configV1.voicevoxConfig().checkTime()),
                     new VoicevoxConfigImpl(configV1.coeirolnkConfig().enable(), configV1.coeirolnkConfig().apiUrls(), configV1.coeirolnkConfig().checkTime()),
-                    new VoicevoxConfigImpl(configV1.sharevoxConfig().enable(), configV1.sharevoxConfig().apiUrls(), configV1.sharevoxConfig().checkTime()),
                     new DataBaseConfigImpl(db.type(), db.host(), db.port(), db.databaseName(), db.user(), db.password()),
                     new StatisticsConfigImpl()
             );
@@ -102,7 +97,6 @@ public record ConfigImpl(
                 new VoiceTextConfigImpl(),
                 new VoicevoxConfigImpl(),
                 new VoicevoxConfigImpl(),
-                new VoicevoxConfigImpl(),
                 new DataBaseConfigImpl(),
                 new StatisticsConfigImpl()
         );
@@ -118,7 +112,6 @@ public record ConfigImpl(
         json5.put("voice_text", ((VoiceTextConfigImpl) this.voiceTextConfig).toJson(), "VoiceTextのコンフィグ");
         json5.put("voicevox", ((VoicevoxConfigImpl) this.voicevoxConfig).toJson(), "VOICEVOXのコンフィグ");
         json5.put("coeirolnk", ((VoicevoxConfigImpl) this.coeirolnkConfig).toJson(), "COEIROLNKのコンフィグ");
-        json5.put("sharevox", ((VoicevoxConfigImpl) this.sharevoxConfig).toJson(), "SHAREVOXのコンフィグ");
         json5.put("data_base", ((DataBaseConfigImpl) this.dataBaseConfig).toJson(), "データベースのコンフィグ");
         json5.put("statistics", ((StatisticsConfigImpl) this.statisticsConfig).toJson(), "統計機能");
     }
@@ -151,11 +144,6 @@ public record ConfigImpl(
     @Override
     public VoicevoxConfig getCoeirolnkConfig() {
         return coeirolnkConfig;
-    }
-
-    @Override
-    public VoicevoxConfig getSharevoxConfig() {
-        return sharevoxConfig;
     }
 
     @Override

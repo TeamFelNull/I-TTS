@@ -43,13 +43,6 @@ public class VoiceManager implements ITTSBaseManager {
                     getConfigManager().getConfig().getCoeirolnkConfig().getApiUrls(), () -> getConfigManager().getConfig().getCoeirolnkConfig());
 
     /**
-     * SHAREVOXの管理
-     */
-    private final VoicevoxManager sharevoxManager =
-            new VoicevoxManager("sharevox", () ->
-                    getConfigManager().getConfig().getSharevoxConfig().getApiUrls(), () -> getConfigManager().getConfig().getSharevoxConfig());
-
-    /**
      * 全音声タイプ
      */
     private final List<Supplier<List<VoiceType>>> voiceTypes = new ArrayList<>();
@@ -62,13 +55,11 @@ public class VoiceManager implements ITTSBaseManager {
     public @NotNull CompletableFuture<?> init() {
         return CompletableFuture.allOf(
                         voicevoxManager.init(),
-                        coeiroinkManager.init(),
-                        sharevoxManager.init())
+                        coeiroinkManager.init())
                 .thenAcceptAsync(v -> {
                     registerVoiceTypes(voiceTextManager::getVoiceTypes);
                     registerVoiceTypes(voicevoxManager::getAvailableVoiceTypes);
                     registerVoiceTypes(coeiroinkManager::getAvailableVoiceTypes);
-                    registerVoiceTypes(sharevoxManager::getAvailableVoiceTypes);
 
                     getITTSLogger().info("Voice initial setup complete");
                 }, getAsyncExecutor());
@@ -84,10 +75,6 @@ public class VoiceManager implements ITTSBaseManager {
 
     public CoeiroinkManager getCoeiroinkManager() {
         return coeiroinkManager;
-    }
-
-    public VoicevoxManager getSharevoxManager() {
-        return sharevoxManager;
     }
 
     @NotNull

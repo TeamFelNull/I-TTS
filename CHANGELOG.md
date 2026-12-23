@@ -14,6 +14,8 @@
 
 ### Removed
 
+- SHAREVOX対応を削除
+
 ### Fixed
 
 ### Security

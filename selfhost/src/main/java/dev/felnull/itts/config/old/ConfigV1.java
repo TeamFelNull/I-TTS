@@ -19,7 +19,6 @@ import java.util.Optional;
  * @param voiceTextConfig VOICETEXT コンフィグ
  * @param voicevoxConfig  VOICEVOX コンフィグ
  * @param coeirolnkConfig COEIROLNK コンフィグ
- * @param sharevoxConfig  SHAREVOX コンフィグ
  * @param dataBaseConfig  データベースコンフィグ
  */
 public record ConfigV1(
@@ -29,7 +28,6 @@ public record ConfigV1(
         VoiceTextConfigV1 voiceTextConfig,
         VoicevoxConfigV1 voicevoxConfig,
         VoicevoxConfigV1 coeirolnkConfig,
-        VoicevoxConfigV1 sharevoxConfig,
         DataBaseConfigV1 dataBaseConfig
 ) {
 
@@ -45,7 +43,6 @@ public record ConfigV1(
             VoiceTextConfigV1 voiceTextConfig = VoiceTextConfigV1.fromJson(Optional.ofNullable(json5.getObject("voice_text")).orElseGet(JsonObject::new));
             VoicevoxConfigV1 voicevoxConfig = VoicevoxConfigV1.fromJson(Optional.ofNullable(json5.getObject("voicevox")).orElseGet(JsonObject::new));
             VoicevoxConfigV1 coeirolnkConfig = VoicevoxConfigV1.fromJson(Optional.ofNullable(json5.getObject("coeirolnk")).orElseGet(JsonObject::new));
-            VoicevoxConfigV1 sharevoxConfig = VoicevoxConfigV1.fromJson(Optional.ofNullable(json5.getObject("sharevox")).orElseGet(JsonObject::new));
             DataBaseConfigV1 dataBaseConfig = DataBaseConfigV1.fromJson(Optional.ofNullable(json5.getObject("data_base")).orElseGet(JsonObject::new));
 
             return new ConfigV1(
@@ -55,7 +52,6 @@ public record ConfigV1(
                     voiceTextConfig,
                     voicevoxConfig,
                     coeirolnkConfig,
-                    sharevoxConfig,
                     dataBaseConfig
             );
         }
@@ -71,7 +67,6 @@ public record ConfigV1(
                     new VoiceTextConfigV1(configV0.voiceTextConfig().enable(), configV0.voiceTextConfig().apiKey()),
                     new VoicevoxConfigV1(configV0.voicevoxConfig().enable(), configV0.voicevoxConfig().apiUrls(), configV0.voicevoxConfig().checkTime()),
                     new VoicevoxConfigV1(configV0.coeirolnkConfig().enable(), configV0.coeirolnkConfig().apiUrls(), configV0.coeirolnkConfig().checkTime()),
-                    new VoicevoxConfigV1(configV0.sharevoxConfig().enable(), configV0.sharevoxConfig().apiUrls(), configV0.sharevoxConfig().checkTime()),
                     new DataBaseConfigV1(DataBaseType.SQLITE, "", 0, "", "", "")
             );
         }

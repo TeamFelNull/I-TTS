@@ -1,6 +1,6 @@
 # プロジェクト概要
 
-I-TTS (Integration TTS) はDiscord用の読み上げBOT。VOICEVOX、COEIROINK、SHAREVOX、VoiceTextなどの音声合成APIに対応。
+I-TTS (Integration TTS) はDiscord用の読み上げBOT。VOICEVOX、COEIROINK、VoiceTextなどの音声合成APIに対応。
 
 # ビルドコマンド
 

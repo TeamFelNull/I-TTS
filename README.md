@@ -16,10 +16,9 @@
 
 - [VOICEVOX](https://voicevox.hiroshiba.jp/)
 - [COEIROINK](https://coeiroink.com/)
-- [SHAREVOX](https://www.sharevox.app/)
 - [VoiceText](https://cloud.voicetext.jp/)
 
-VOICEVOXとCOEIROINK、SHAREVOXは自分でエンジンを起動しておく必要があり、VoiceTextにはAPIキーが必要です。
+VOICEVOXとCOEIROINKは自分でエンジンを起動しておく必要があり、VoiceTextにはAPIキーが必要です。
 
 ## 動作環境
 
@@ -28,7 +27,7 @@ VOICEVOXとCOEIROINK、SHAREVOXは自分でエンジンを起動しておく必�
 
 Windows(amd64)とLinux(amd64,arm64)で動作確認済み。  
 Linuxで動作させる場合は、GLIBCXX_3.4.32 および GLIBC_2.38 を含む Debian 13 または Ubuntu 24.04 以降を使用してください。  
-VOICEVOXとCOEIROINK、SHAREVOXを利用する場合はそれぞれが対応してる環境が必要です。
+VOICEVOXとCOEIROINKを利用する場合はそれぞれが対応してる環境が必要です。
 
 ## 起動方法
 
@@ -60,7 +59,7 @@ java25のディレクトリ\bin\java.exe -jar itts-selfhost-2.0.0.jar
 * "voice_text" VoiceTextに関するコンフィグ
     * "enable" VoiceTextを有効にするかどうか
     * "api_key" VoiceTextのAPIキー
-* "voicevox"、"coeirolnk"、"sharevox" それぞれVOICEVOX系に関するコンフィグ
+* "voicevox"、"coeirolnk" それぞれVOICEVOX系に関するコンフィグ
     * "enable" それぞれVOICEVOX系の読み上げを有効にするかどうか
     * "api_url" それぞれVOICEVOX系のエンジンのURL(複数指定可能)
     * "check_time" それぞれVOICEVOX系のエンジンが生きているか確認する間隔(ミリ秒)
