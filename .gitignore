@@ -154,6 +154,8 @@ $RECYCLE.BIN/
 # 実行関係
 .run/*
 !.run/runConfigurations
+/docker/tts/coeiroink/distribution/*
+!/docker/tts/coeiroink/distribution/.gitkeep
 
 # コンパイル関係
 core/bin/*
