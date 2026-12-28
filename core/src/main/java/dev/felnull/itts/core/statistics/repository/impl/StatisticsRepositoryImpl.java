@@ -168,7 +168,7 @@ public final class StatisticsRepositoryImpl implements StatisticsRepository {
             return dao.ttsCountTable().sumCount(con, botKeyId.getAsInt(), serverKeyId, null, from, to);
         } catch (Exception e) {
             fireErrorEvent(e);
-            return TTSCountSum.ZERO;
+            throw new IllegalStateException("Failed to query TTS counts", e);
         }
     }
 

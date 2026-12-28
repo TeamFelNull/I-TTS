@@ -78,6 +78,7 @@ public interface StatisticsRepository {
      * @param from     開始日 nullで下限なし
      * @param to       終了日 nullで上限なし
      * @return 文字数とメッセージ数の合計
+     * @throws IllegalStateException 集計の取得に失敗した場合
      */
     @NotNull
     TTSCountSum sumCount(long botId,

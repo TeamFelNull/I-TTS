@@ -18,6 +18,9 @@ import java.util.Objects;
  * 読み上げ統計表示コマンド
  */
 public class StatCommand extends BaseCommand {
+    /** 統計機能が無効の場合と区別するための一時エラー表示 */
+    private static final String UNAVAILABLE = "現在、統計を取得できません。しばらくしてから再度お試しください。";
+
 
     /**
      * コンストラクタ
@@ -38,7 +41,7 @@ public class StatCommand extends BaseCommand {
     public void commandInteraction(SlashCommandInteractionEvent event) {
         StatisticsRepository repo = StatisticsManager.getInstance().getRepository();
         if (repo == null) {
-            event.reply("統計機能は無効になっています").setEphemeral(true).queue();
+            event.reply(StatisticsManager.getInstance().isEnabled() ? UNAVAILABLE : "統計機能は無効になっています").setEphemeral(true).queue();
             return;
         }
 
@@ -46,7 +49,14 @@ public class StatCommand extends BaseCommand {
         long botId = getBot().getBotId();
         long serverId = guild.getIdLong();
 
-        TTSCountSum sum = repo.sumCount(botId, serverId, null, null);
+        TTSCountSum sum;
+        try {
+            sum = repo.sumCount(botId, serverId, null, null);
+        } catch (IllegalStateException ex) {
+            getITTSLogger().warn("Statistics unavailable", ex);
+            event.reply(UNAVAILABLE).setEphemeral(true).queue();
+            return;
+        }
 
         EmbedBuilder builder = new EmbedBuilder();
         builder.setColor(getConfigManager().getConfig().getThemeColor());
