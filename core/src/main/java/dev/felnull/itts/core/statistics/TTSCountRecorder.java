@@ -9,12 +9,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * 読み上げ文字数の集計を非同期で記録するレコーダー
  */
 public final class TTSCountRecorder implements ITTSRuntimeUse {
+
+    /** 統計の書き込みキュー */
+    private final StatisticsWriteQueue writes = new StatisticsWriteQueue();
 
     /**
      * 読み上げ文字数を記録する
@@ -45,27 +47,29 @@ public final class TTSCountRecorder implements ITTSRuntimeUse {
         String capturedVoiceTypeId = voiceTypeId;
         String capturedVoiceCategoryId = voiceCategoryId;
 
-        CompletableFuture.runAsync(
-                        () -> writeToDatabase(botDiscordId, guildDiscordId, capturedVoiceTypeId, capturedVoiceCategoryId, charCount),
-                        getAsyncExecutor()
-                )
-                .exceptionally(throwable -> {
-                    getITTSLogger().warn("Failed to record TTS count", throwable);
-                    return null;
-                });
+        LocalDate date = LocalDate.now(ZoneOffset.UTC);
+        if (!writes.offer(() -> {
+            try {
+                writeToDatabase(botDiscordId, guildDiscordId, capturedVoiceTypeId, capturedVoiceCategoryId, charCount, date);
+            } catch (RuntimeException e) {
+                getITTSLogger().warn("Failed to record TTS count", e);
+            }
+        })) {
+            getITTSLogger().warn("Statistics queue full; skipped TTS count");
+        }
     }
 
     private void writeToDatabase(long botDiscordId,
                                  long guildDiscordId,
                                  @Nullable String voiceTypeId,
                                  @Nullable String voiceCategoryId,
-                                 int charCount) {
+                                 int charCount,
+                                 LocalDate date) {
         StatisticsRepository repo = StatisticsManager.getInstance().getRepository();
         if (repo == null) {
             return;
         }
 
-        LocalDate today = LocalDate.now(ZoneOffset.UTC);
-        repo.increment(botDiscordId, guildDiscordId, voiceTypeId, voiceCategoryId, today, charCount, 1L);
+        repo.increment(botDiscordId, guildDiscordId, voiceTypeId, voiceCategoryId, date, charCount, 1L);
     }
 }
