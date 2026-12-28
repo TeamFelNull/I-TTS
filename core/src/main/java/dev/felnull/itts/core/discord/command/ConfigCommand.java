@@ -133,7 +133,7 @@ public class ConfigCommand extends BaseCommand {
         showEmbedBuilder.addField("デフォルトの読み上げタイプ", dv == null ? "無し" : dv.getName(), inline);
         showEmbedBuilder.addField("自動切断", getAutoDisconnectModeName(serverData.getAutoDisconnectMode()), inline);
 
-        event.replyEmbeds(showEmbedBuilder.build()).queue();
+        replyEmbed(event, showEmbedBuilder.build(), false);
     }
 
     private void defaultVoice(SlashCommandInteractionEvent event) {
@@ -149,14 +149,14 @@ public class ConfigCommand extends BaseCommand {
         Optional<VoiceCategory> cat = vm.getVoiceCategory(odVc);
 
         if (cat.isEmpty()) {
-            event.reply("存在しない読み上げカテゴリーです。").setEphemeral(true).queue();
+            reply(event, "存在しない読み上げカテゴリーです。", true);
             return;
         }
 
         Optional<VoiceType> vt = VoiceCommand.getVoiceType(cat.get(), odVt, odVs, vm.getAvailableVoiceTypes());
 
         if (vt.isEmpty()) {
-            event.reply("存在しない読み上げタイプです。").setEphemeral(true).queue();
+            reply(event, "存在しない読み上げタイプです。", true);
             return;
         }
 
@@ -165,9 +165,9 @@ public class ConfigCommand extends BaseCommand {
         if (pre == null || !vt.get().getId().equals(pre.getId())) {
             sd.setDefaultVoiceType(vt.get().getId());
 
-            event.reply("デフォルトの読み上げタイプを" + vt.get().getName() + "にしました。").queue();
+            reply(event, "デフォルトの読み上げタイプを" + vt.get().getName() + "にしました。", false);
         } else {
-            event.reply("既にデフォルトの読み上げタイプは" + vt.get().getName() + "です。").queue();
+            reply(event, "既にデフォルトの読み上げタイプは" + vt.get().getName() + "です。", false);
         }
     }
 
@@ -178,7 +178,7 @@ public class ConfigCommand extends BaseCommand {
 
         PatternValidator.ValidationResult validationResult = PatternValidator.validate(op);
         if (!validationResult.valid()) {
-            event.reply(validationResult.error()).setEphemeral(true).queue();
+            reply(event, validationResult.error(), true);
             return;
         }
 
@@ -189,9 +189,9 @@ public class ConfigCommand extends BaseCommand {
         if (!op.equals(pre)) {
             sd.setIgnoreRegex(op);
 
-            event.reply("読み上げない文字を``" + op + "``にしました。").queue();
+            reply(event, "読み上げない文字を``" + op + "``にしました。", false);
         } else {
-            event.reply("既に読み上げない文字は``" + op + "``です。").queue();
+            reply(event, "既に読み上げない文字は``" + op + "``です。", false);
         }
     }
 
@@ -209,9 +209,9 @@ public class ConfigCommand extends BaseCommand {
             sd.setOverwriteAloud(op);
             getTTSManager().reload(guild);
 
-            event.reply("読み上げの上書きを" + enStr + "にしました。").queue();
+            reply(event, "読み上げの上書きを" + enStr + "にしました。", false);
         } else {
-            event.reply("既に読み上げの上書きは" + enStr + "です。").queue();
+            reply(event, "既に読み上げの上書きは" + enStr + "です。", false);
         }
     }
 
@@ -227,9 +227,9 @@ public class ConfigCommand extends BaseCommand {
         if (op != pre) {
             sd.setNeedJoin(op);
 
-            event.reply("VCに参加中のユーザーのみ読み上げを" + enStr + "にしました。").queue();
+            reply(event, "VCに参加中のユーザーのみ読み上げを" + enStr + "にしました。", false);
         } else {
-            event.reply("既にVCに参加中のユーザーのみ読み上げは" + enStr + "です。").queue();
+            reply(event, "既にVCに参加中のユーザーのみ読み上げは" + enStr + "です。", false);
         }
     }
 
@@ -243,9 +243,9 @@ public class ConfigCommand extends BaseCommand {
         if (op != pre) {
             sd.setNameReadLimit(op);
 
-            event.reply("名前の読み上げ文字数上限を" + op + "文字にしました。").queue();
+            reply(event, "名前の読み上げ文字数上限を" + op + "文字にしました。", false);
         } else {
-            event.reply("既に名前の読み上げ文字数上限は" + op + "文字です。").queue();
+            reply(event, "既に名前の読み上げ文字数上限は" + op + "文字です。", false);
         }
     }
 
@@ -260,9 +260,9 @@ public class ConfigCommand extends BaseCommand {
         if (op != pre) {
             sd.setReadLimit(op);
 
-            event.reply("読み上げ文字数上限を" + op + "文字にしました。").queue();
+            reply(event, "読み上げ文字数上限を" + op + "文字にしました。", false);
         } else {
-            event.reply("既に読み上げ文字数上限は" + op + "文字です。").queue();
+            reply(event, "既に読み上げ文字数上限は" + op + "文字です。", false);
         }
     }
 
@@ -280,9 +280,9 @@ public class ConfigCommand extends BaseCommand {
         if (op.getAsBoolean() != pre) {
             sd.setNotifyMove(op.getAsBoolean());
 
-            event.reply("VCの入退室時にユーザー名を読み上げを" + enStr + "にしました。").queue();
+            reply(event, "VCの入退室時にユーザー名を読み上げを" + enStr + "にしました。", false);
         } else {
-            event.reply("既にVCの入退室時にユーザー名を読み上げは" + enStr + "です。").queue();
+            reply(event, "既にVCの入退室時にユーザー名を読み上げは" + enStr + "です。", false);
         }
     }
 
@@ -309,9 +309,9 @@ public class ConfigCommand extends BaseCommand {
             // TODO DB変更リスナーで呼び出すようにする
             getBot().getConnectControl().updateAutoDisconnectMode(guild.getIdLong());
 
-            event.reply("自動切断を" + name + "にしました。").queue();
+            reply(event, "自動切断を" + name + "にしました。", false);
         } else {
-            event.reply("既に自動切断は" + name + "です。").queue();
+            reply(event, "既に自動切断は" + name + "です。", false);
         }
     }
 
