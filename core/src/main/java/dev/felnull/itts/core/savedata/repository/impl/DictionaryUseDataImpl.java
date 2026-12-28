@@ -5,6 +5,7 @@ import dev.felnull.itts.core.savedata.dao.ServerDictionaryKey;
 import dev.felnull.itts.core.savedata.repository.DictionaryUseData;
 import org.jetbrains.annotations.Nullable;
 
+import java.sql.Connection;
 import java.util.OptionalInt;
 
 /**
@@ -30,9 +31,9 @@ public class DictionaryUseDataImpl extends RecordData<ServerDictionaryKey, Dicti
     }
 
     @Override
-    protected RecordData<ServerDictionaryKey, DictionaryUseDataRecord>.InitRecordContext getInitRecordContext() {
-        int serverKeyId = repository.getServerKeyData().getId(serverId);
-        int dictionaryKeyId = repository.getDictionaryKeyData().getId(dictionaryId);
+    protected RecordData<ServerDictionaryKey, DictionaryUseDataRecord>.InitRecordContext getInitRecordContext(Connection con) {
+        int serverKeyId = repository.getServerKeyData().getId(con, serverId);
+        int dictionaryKeyId = repository.getDictionaryKeyData().getId(con, dictionaryId);
         ServerDictionaryKey serverDictionaryKey = new ServerDictionaryKey(serverKeyId, dictionaryKeyId);
 
         return new InitRecordContext(dao().dictionaryUseDataTable(), serverDictionaryKey,

@@ -8,13 +8,53 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 
 import java.sql.Connection;
+import java.sql.SQLTransientConnectionException;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.AdditionalAnswers.delegatesTo;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
 
 public class RepositoryTest extends RepoBaseTest {
+
+    @Test
+    void readsUncachedDataWithOneAvailableConnection() throws Exception {
+        TTSChannelPair channels = new TTSChannelPair(123L, 456L);
+        DataRepository seed = createRepository();
+        try {
+            seed.getBotStateData(101L, 303L).setConnectedChannelPair(channels);
+        } finally {
+            seed.dispose();
+        }
+
+        DAO database = createDAO();
+        DAO limited = mock(DAO.class, delegatesTo(database));
+        AtomicReference<Connection> last = new AtomicReference<>();
+        doAnswer(invocation -> {
+            Connection previous = last.get();
+            if (previous != null && !previous.isClosed()) {
+                throw new SQLTransientConnectionException("No free connection");
+            }
+            Connection connection = database.getConnection();
+            last.set(connection);
+            return connection;
+        }).when(limited).getConnection();
+
+        DataRepository repo = DataRepository.create(limited);
+        try {
+            repo.init();
+            assertEquals(channels, repo.getAllBotStateData(303L).get(101L).getConnectedChannelPair());
+            ServerUserData user = repo.getServerUserData(101L, 202L);
+            user.setVoiceType("test");
+            assertEquals("test", user.getVoiceType());
+        } finally {
+            repo.dispose();
+        }
+    }
 
     @Test
     @EnabledIfEnvironmentVariable(named = "I_TTS_MYSQL_TEST", matches = "ENABLE")

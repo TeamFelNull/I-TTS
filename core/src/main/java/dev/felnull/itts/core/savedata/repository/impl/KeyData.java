@@ -1,8 +1,7 @@
 package dev.felnull.itts.core.savedata.repository.impl;
 
+import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 import dev.felnull.itts.core.savedata.dao.DAO;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -11,6 +10,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
 
 /**
@@ -28,56 +28,43 @@ final class KeyData<T> extends SaveDataBase {
     /**
      * IDのキャッシュ
      */
-    private final LoadingCache<T, Integer> idCache;
+    private final Cache<T, Integer> idCache;
 
     /**
      * キーのキャッシュ
      */
-    private final LoadingCache<Integer, T> keyCache;
+    private final Cache<Integer, T> keyCache;
 
     KeyData(DataRepositoryImpl repository, Function<DAO, DAO.KeyTable<T>> keyTableProvider, int cacheSize) {
         super(repository);
         this.keyTableProvider = keyTableProvider;
 
-        this.idCache = CacheBuilder.newBuilder()
-                .maximumSize(cacheSize)
-                .build(new CacheLoader<>() {
-                    @Override
-                    public @NotNull Integer load(@NotNull T key) {
-                        return sqlProcReturnable(connection -> getIdFromDB(connection, key));
-                    }
-                });
-
-        this.keyCache = CacheBuilder.newBuilder()
-                .maximumSize(cacheSize)
-                .build(new CacheLoader<>() {
-                    @Override
-                    public @NotNull T load(@NotNull Integer id) {
-                        return sqlProcReturnable(connection -> getKeyFromDB(connection, id));
-                    }
-                });
+        this.idCache = CacheBuilder.newBuilder().maximumSize(cacheSize).build();
+        this.keyCache = CacheBuilder.newBuilder().maximumSize(cacheSize).build();
     }
 
-    public int getId(@NotNull T key) {
-        return idCache.getUnchecked(key);
-    }
-
-    public OptionalInt getIdNullable(@Nullable T key) {
-        if (key != null) {
-            return OptionalInt.of(getId(key));
-        } else {
-            return OptionalInt.empty();
+    int getId(Connection connection, @NotNull T key) {
+        try {
+            return idCache.get(key, () -> getIdFromDB(connection, key));
+        } catch (ExecutionException e) {
+            throw new IllegalStateException("Failed to resolve key ID", e.getCause());
         }
+    }
+
+    OptionalInt getIdNullable(Connection connection, @Nullable T key) {
+        return key == null ? OptionalInt.empty() : OptionalInt.of(getId(connection, key));
     }
 
     @Nullable
-    public T getKey(int keyId) {
-
+    T getKey(Connection connection, int keyId) {
         if (keyId == 0) {
             return null;
         }
-
-        return keyCache.getUnchecked(keyId);
+        try {
+            return keyCache.get(keyId, () -> getKeyFromDB(connection, keyId));
+        } catch (ExecutionException e) {
+            throw new IllegalStateException("Failed to resolve key", e.getCause());
+        }
     }
 
     private int getIdFromDB(Connection connection, T key) throws SQLException {

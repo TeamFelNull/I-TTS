@@ -30,7 +30,7 @@ class GlobalCustomDictionaryData extends SaveDataBase implements CustomDictionar
 
             dictData.forEach((key, entry) -> {
                 ReplaceType replaceType =
-                        ReplaceType.getByName(repository.getDictionaryReplaceTypeKeyData().getKey(entry.replaceTypeKeyId())).orElse(ReplaceType.CHARACTER);
+                        ReplaceType.getByName(repository.getDictionaryReplaceTypeKeyData().getKey(connection, entry.replaceTypeKeyId())).orElse(ReplaceType.CHARACTER);
                 retBuilder.add(new IdCustomDictionaryEntryPair(key, new CustomDictionaryEntry(entry.target(), entry.read(), replaceType)));
             });
 
@@ -46,7 +46,7 @@ class GlobalCustomDictionaryData extends SaveDataBase implements CustomDictionar
             ImmutableList.Builder<IdCustomDictionaryEntryPair> retBuilder = ImmutableList.builder();
             dictData.forEach((key, entry) -> {
                 ReplaceType replaceType =
-                        ReplaceType.getByName(repository.getDictionaryReplaceTypeKeyData().getKey(entry.replaceTypeKeyId())).orElse(ReplaceType.CHARACTER);
+                        ReplaceType.getByName(repository.getDictionaryReplaceTypeKeyData().getKey(connection, entry.replaceTypeKeyId())).orElse(ReplaceType.CHARACTER);
                 retBuilder.add(new IdCustomDictionaryEntryPair(key, new CustomDictionaryEntry(entry.target(), entry.read(), replaceType)));
             });
 
@@ -57,7 +57,7 @@ class GlobalCustomDictionaryData extends SaveDataBase implements CustomDictionar
     @Override
     public void add(@NotNull CustomDictionaryEntry dictionaryEntry) {
         sqlProc(connection -> {
-            int replaceTypeKeyId = repository.getDictionaryReplaceTypeKeyData().getId(dictionaryEntry.replaceType().getName());
+            int replaceTypeKeyId = repository.getDictionaryReplaceTypeKeyData().getId(connection, dictionaryEntry.replaceType().getName());
             DictionaryRecord record = new DictionaryRecord(dictionaryEntry.target(), dictionaryEntry.read(), replaceTypeKeyId);
             dao().globalCustomDictionaryTable().insertRecord(connection, record);
         });

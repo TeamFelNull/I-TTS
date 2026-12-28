@@ -6,6 +6,7 @@ import dev.felnull.itts.core.savedata.dao.ServerKey;
 import dev.felnull.itts.core.savedata.repository.ServerData;
 import org.jetbrains.annotations.Nullable;
 
+import java.sql.Connection;
 import java.util.OptionalInt;
 
 /**
@@ -65,13 +66,13 @@ final class ServerDataImpl extends RecordData<ServerKey, ServerDataRecord> imple
     }
 
     @Override
-    protected RecordData<ServerKey, ServerDataRecord>.InitRecordContext getInitRecordContext() {
-        int serverKyeId = repository.getServerKeyData().getId(serverId);
+    protected RecordData<ServerKey, ServerDataRecord>.InitRecordContext getInitRecordContext(Connection con) {
+        int serverKyeId = repository.getServerKeyData().getId(con, serverId);
         ServerKey serverKey = new ServerKey(serverKyeId);
 
         return new InitRecordContext(dao().serverDataTable(), serverKey, () -> {
-            OptionalInt defaultVoiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(INITIAL_DEFAULT_VOICE_TYPE);
-            int autoDisconnectModeKeyId = repository.getAutoDisconnectModeKeyData().getId(INITIAL_AUTO_DISCONNECT_MODE.getName());
+            OptionalInt defaultVoiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(con, INITIAL_DEFAULT_VOICE_TYPE);
+            int autoDisconnectModeKeyId = repository.getAutoDisconnectModeKeyData().getId(con, INITIAL_AUTO_DISCONNECT_MODE.getName());
 
             return new ServerDataRecord(
                     defaultVoiceTypeKeyId.isPresent() ? defaultVoiceTypeKeyId.getAsInt() : null,
@@ -91,7 +92,7 @@ final class ServerDataImpl extends RecordData<ServerKey, ServerDataRecord> imple
         return sqlProcReturnable(con -> {
             OptionalInt voiceType = dao().serverDataTable().selectDefaultVoiceType(con, recordId());
             if (voiceType.isPresent()) {
-                return repository.getVoiceTypeKeyData().getKey(voiceType.getAsInt());
+                return repository.getVoiceTypeKeyData().getKey(con, voiceType.getAsInt());
             } else {
                 return null;
             }
@@ -101,7 +102,7 @@ final class ServerDataImpl extends RecordData<ServerKey, ServerDataRecord> imple
     @Override
     public void setDefaultVoiceType(@Nullable String voiceType) {
         sqlProc(con -> {
-            OptionalInt voiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(voiceType);
+            OptionalInt voiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(con, voiceType);
             dao().serverDataTable().updateDefaultVoiceType(con, recordId(), voiceTypeKeyId.isPresent() ? voiceTypeKeyId.getAsInt() : null);
         });
     }
@@ -172,7 +173,7 @@ final class ServerDataImpl extends RecordData<ServerKey, ServerDataRecord> imple
     public AutoDisconnectMode getAutoDisconnectMode() {
         return sqlProcReturnable(con -> {
             int autoDisMode = dao().serverDataTable().selectAutoDisconnectMode(con, recordId());
-            return AutoDisconnectMode.getByName(repository.getAutoDisconnectModeKeyData().getKey(autoDisMode))
+            return AutoDisconnectMode.getByName(repository.getAutoDisconnectModeKeyData().getKey(con, autoDisMode))
                     .orElse(AutoDisconnectMode.OFF);
         });
     }
@@ -180,7 +181,7 @@ final class ServerDataImpl extends RecordData<ServerKey, ServerDataRecord> imple
     @Override
     public void setAutoDisconnectMode(AutoDisconnectMode autoDisconnectMode) {
         sqlProc(con -> {
-            int autoDisModeKeyId = repository.getAutoDisconnectModeKeyData().getId(autoDisconnectMode.getName());
+            int autoDisModeKeyId = repository.getAutoDisconnectModeKeyData().getId(con, autoDisconnectMode.getName());
             dao().serverDataTable().updateAutoDisconnectMode(con, recordId(), autoDisModeKeyId);
         });
     }
