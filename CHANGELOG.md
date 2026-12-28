@@ -15,6 +15,7 @@
 ### Removed
 
 ### Fixed
+- SQLiteで接続によって外部キー制約が無効になる問題を修正
 
 ### Security
 
