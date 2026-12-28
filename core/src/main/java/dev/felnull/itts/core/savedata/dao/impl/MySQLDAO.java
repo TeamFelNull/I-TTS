@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import dev.felnull.itts.core.database.MySQLPoolConfig;
 import dev.felnull.itts.core.dict.DictionaryUseEntry;
 import dev.felnull.itts.core.savedata.dao.*;
 import dev.felnull.itts.core.tts.TTSChannelPair;
@@ -134,15 +135,7 @@ class MySQLDAO extends BaseDAO {
 
     @Override
     protected HikariDataSource createDataSource() {
-        HikariConfig config = new HikariConfig();
-
-        config.setPoolName("I-TTS Pool");
-        config.setConnectionTestQuery("SELECT 1");
-        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        config.setJdbcUrl(String.format("jdbc:mysql://%s:%d/%s", host, port, databaseName));
-        config.setUsername(user);
-        config.setPassword(password);
-
+        HikariConfig config = MySQLPoolConfig.create("I-TTS Pool", host, port, databaseName, user, password);
         return new HikariDataSource(config);
     }
 

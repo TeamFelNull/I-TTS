@@ -117,10 +117,17 @@ public final class StatisticsManager {
             throw new IllegalStateException("Statistics database and save data database cannot be the same");
         }
 
+        repository.set(createRepository());
+    }
+
+    private StatisticsRepository createRepository() {
         StatisticsRepository repo = StatisticsRepository.create(createDAO());
         repo.init();
-        repo.addErrorListener(errorListener);
-        repository.set(repo);
+        // MySQLの接続障害はHikariCPが接続単位で復旧するため、正常な接続を含むプール全体は破棄しない。
+        if (dataBaseConfig.getType() == DataBaseConfig.DataBaseType.SQLITE) {
+            repo.addErrorListener(errorListener);
+        }
+        return repo;
     }
 
     /**
@@ -211,12 +218,9 @@ public final class StatisticsManager {
                     repo.dispose();
                 }
 
-                CompletableFuture.supplyAsync(() -> {
-                    StatisticsRepository ret = StatisticsRepository.create(createDAO());
-                    ret.init();
-                    ret.addErrorListener(errorListener);
-                    return ret;
-                }, ITTSRuntime.getInstance().getAsyncWorkerExecutor()).whenCompleteAsync((statisticsRepository, throwable) -> {
+                CompletableFuture<StatisticsRepository> creation = CompletableFuture.supplyAsync(
+                        StatisticsManager.this::createRepository, ITTSRuntime.getInstance().getAsyncWorkerExecutor());
+                creation.whenCompleteAsync((statisticsRepository, throwable) -> {
                     if (throwable == null) {
                         repository.set(statisticsRepository);
                         errorCounter.set(0);

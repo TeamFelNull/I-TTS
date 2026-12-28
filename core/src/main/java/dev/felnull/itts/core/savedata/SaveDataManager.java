@@ -92,10 +92,17 @@ public class SaveDataManager {
         // 移行処理
         LegacyMigrator.checkAndExecution(this::createDAO);
 
+        repository.set(createRepository());
+    }
+
+    private DataRepository createRepository() {
         DataRepository repo = DataRepository.create(createDAO());
         repo.init();
-        repo.addErrorListener(errorListener);
-        repository.set(repo);
+        // MySQLの接続障害はHikariCPが接続単位で復旧するため、正常な接続を含むプール全体は破棄しない。
+        if (ITTSRuntime.getInstance().getConfigManager().getConfig().getDataBaseConfig().getType() == DataBaseConfig.DataBaseType.SQLITE) {
+            repo.addErrorListener(errorListener);
+        }
+        return repo;
     }
 
     private DAO createDAO() {
@@ -179,12 +186,9 @@ public class SaveDataManager {
                 }
 
                 // 非同期でレポジトリを作成する
-                CompletableFuture.supplyAsync(() -> {
-                    DataRepository ret = DataRepository.create(createDAO());
-                    ret.init();
-                    ret.addErrorListener(errorListener);
-                    return ret;
-                }, ITTSRuntime.getInstance().getAsyncWorkerExecutor()).whenCompleteAsync((dataRepository, throwable) -> {
+                CompletableFuture<DataRepository> creation = CompletableFuture.supplyAsync(
+                        SaveDataManager.this::createRepository, ITTSRuntime.getInstance().getAsyncWorkerExecutor());
+                creation.whenCompleteAsync((dataRepository, throwable) -> {
 
                     if (throwable == null) {
                         repository.set(dataRepository);
