@@ -38,7 +38,7 @@ public interface DataRepository {
 
     /**
      * エラーリスナーを追加<br/>
-     * スレッドセーフではありません。
+     * 通知中の変更は次の通知から反映されます。
      *
      * @param errorListener エラーリスナー
      */
@@ -46,7 +46,7 @@ public interface DataRepository {
 
     /**
      * エラーリスナーを削除<br/>
-     * スレッドセーフではありません。
+     * 通知中の変更は次の通知から反映されます。
      *
      * @param errorListener エラーリスナー
      */

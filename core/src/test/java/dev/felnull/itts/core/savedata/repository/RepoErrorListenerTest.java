@@ -77,6 +77,28 @@ public class RepoErrorListenerTest extends RepoBaseTest {
     }
 
     @Test
+    void listenerAddedDuringNotificationReceivesOnlySubsequentErrors() throws Exception {
+        DAO dao = Mockito.spy(createDAO());
+        DataRepository repo = DataRepository.create(dao);
+        repo.init();
+        try {
+            IllegalStateException failure = new IllegalStateException();
+            Mockito.doThrow(failure).when(dao).getConnection();
+            AtomicBoolean notified = new AtomicBoolean();
+            RepoErrorListener added = error -> notified.set(true);
+            repo.addErrorListener(error -> repo.addErrorListener(added));
+            repo.addErrorListener(error -> repo.addErrorListener(added));
+
+            assertSame(failure, assertThrows(RuntimeException.class, () -> repo.getAllDenyUser(1L)).getCause());
+            assertFalse(notified.get());
+            assertSame(failure, assertThrows(RuntimeException.class, () -> repo.getAllDenyUser(1L)).getCause());
+            assertTrue(notified.get());
+        } finally {
+            repo.dispose();
+        }
+    }
+
+    @Test
     void testAfterDispose() {
         AtomicBoolean errorCheck = new AtomicBoolean();
         RepoErrorListener errorListener = (e) -> errorCheck.set(true);

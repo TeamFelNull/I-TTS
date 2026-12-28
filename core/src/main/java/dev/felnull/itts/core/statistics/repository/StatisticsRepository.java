@@ -36,7 +36,7 @@ public interface StatisticsRepository {
 
     /**
      * エラーリスナーを追加
-     * スレッドセーフではない
+     * 通知中の変更は次の通知から反映される
      *
      * @param listener リスナー
      */
@@ -44,7 +44,7 @@ public interface StatisticsRepository {
 
     /**
      * エラーリスナーを削除
-     * スレッドセーフではない
+     * 通知中の変更は次の通知から反映される
      *
      * @param listener リスナー
      */
