@@ -108,6 +108,7 @@ public class SQLiteDAO extends BaseDAO {
         HikariConfig config = new HikariConfig();
         config.setPoolName("I-TTS Pool");
         config.setDriverClassName("org.sqlite.JDBC");
+        config.setConnectionInitSql("PRAGMA foreign_keys=true");
         config.setConnectionTestQuery("SELECT 1");
         config.setJdbcUrl(String.format("jdbc:sqlite:%s", dbFile.getAbsolutePath()));
 
@@ -119,9 +120,6 @@ public class SQLiteDAO extends BaseDAO {
         super.init();
 
         try (Connection connection = getConnection()) {
-            // 外部キー制約を有効化
-            execute(connection, "PRAGMA foreign_keys=true");
-
             // クエリを実行できるか確認
             execute(connection, "select tbl_name from sqlite_master");
 

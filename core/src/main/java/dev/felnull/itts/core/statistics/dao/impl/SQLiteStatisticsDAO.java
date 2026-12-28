@@ -64,6 +64,7 @@ class SQLiteStatisticsDAO extends BaseStatisticsDAO {
         HikariConfig config = new HikariConfig();
         config.setPoolName("I-TTS Statistics Pool");
         config.setDriverClassName("org.sqlite.JDBC");
+        config.setConnectionInitSql("PRAGMA foreign_keys=true");
         config.setConnectionTestQuery("SELECT 1");
         config.setJdbcUrl(String.format("jdbc:sqlite:%s", dbFile.getAbsolutePath()));
 
@@ -75,7 +76,6 @@ class SQLiteStatisticsDAO extends BaseStatisticsDAO {
         super.init();
 
         try (Connection connection = getConnection()) {
-            execute(connection, "PRAGMA foreign_keys=true");
             execute(connection, "select tbl_name from sqlite_master");
         } catch (SQLException e) {
             throw new RuntimeException("Statistics DB init SQL error", e);
