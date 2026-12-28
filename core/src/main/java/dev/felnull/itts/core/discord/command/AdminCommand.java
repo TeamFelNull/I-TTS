@@ -80,12 +80,12 @@ public class AdminCommand extends BaseCommand {
 
         if (name == null) {
             sud.setNickName(null);
-            event.reply(DiscordUtils.getEscapedName(event.getGuild(), user) + "の読み上げユーザ名をリセットしました。").queue();
+            reply(event, DiscordUtils.getEscapedName(event.getGuild(), user) + "の読み上げユーザ名をリセットしました。", false);
         } else if (name.isBlank()) {
-            event.reply("名前を空にすることはできません。リセットするには名前を指定せずに実行してください。").setEphemeral(true).queue();
+            reply(event, "名前を空にすることはできません。リセットするには名前を指定せずに実行してください。", true);
         } else {
             sud.setNickName(name);
-            event.reply(DiscordUtils.getEscapedName(event.getGuild(), user) + "の読み上げユーザ名を変更しました。").queue();
+            reply(event, DiscordUtils.getEscapedName(event.getGuild(), user) + "の読み上げユーザ名を変更しました。", false);
         }
     }
 

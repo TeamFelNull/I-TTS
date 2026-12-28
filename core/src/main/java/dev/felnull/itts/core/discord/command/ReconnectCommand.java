@@ -41,7 +41,7 @@ public class ReconnectCommand extends BaseCommand {
 
         if (audioManager.isConnected()) {
             AudioChannelUnion connectedChannel = Objects.requireNonNull(audioManager.getConnectedChannel());
-            event.reply(connectedChannel.getAsMention() + "に再接続します。").queue();
+            reply(event, connectedChannel.getAsMention() + "に再接続します。", false);
 
             audioManager.closeAudioConnection();
 
@@ -56,7 +56,7 @@ public class ReconnectCommand extends BaseCommand {
                 audioManager.openAudioConnection(connectedChannel);
             }, getAsyncExecutor());
         } else {
-            event.reply("現在VCに接続していません。").setEphemeral(true).queue();
+            reply(event, "現在VCに接続していません。", true);
         }
     }
 }

@@ -124,7 +124,7 @@ public class DictCommand extends BaseCommand {
         Dictionary dic = dm.getDictionary(dictId, guildId);
 
         if (dic == null) {
-            event.reply("存在しない辞書です。").setEphemeral(true).queue();
+            reply(event, "存在しない辞書です。", true);
             return;
         }
 
@@ -171,7 +171,7 @@ public class DictCommand extends BaseCommand {
             }
         }
 
-        event.replyEmbeds(replayEmbedBuilder.build()).setEphemeral(true).queue();
+        replyEmbed(event, replayEmbedBuilder.build(), true);
     }
 
     private void upload(SlashCommandInteractionEvent event) {
@@ -184,11 +184,9 @@ public class DictCommand extends BaseCommand {
 
         if (file.getSize() > MAX_UPLOAD_FILE_SIZE) {
             int maxSizeMB = MAX_UPLOAD_FILE_SIZE / (1024 * 1024);
-            event.reply(String.format("ファイルサイズが大きすぎます。最大%dMBまでです。", maxSizeMB)).setEphemeral(true).queue();
+            reply(event, String.format("ファイルサイズが大きすぎます。最大%dMBまでです。", maxSizeMB), true);
             return;
         }
-
-        event.deferReply().queue();
 
         file.getProxy().download().thenApplyAsync(stream -> {
             try (InputStream st = new BufferedInputStream(stream);
@@ -208,7 +206,7 @@ public class DictCommand extends BaseCommand {
         }, getHeavyExecutor()).whenCompleteAsync((ret, error) -> {
             if (error == null) {
                 if (ret.isEmpty()) {
-                    event.getHook().sendMessage("新しく単語は登録されませんでした").queue();
+                    reply(event, "新しく単語は登録されませんでした", false);
                     return;
                 }
 
@@ -233,11 +231,11 @@ public class DictCommand extends BaseCommand {
                     replayEmbedBuilder.setFooter(footerSb.toString());
                 }
 
-                event.getHook().sendMessageEmbeds(replayEmbedBuilder.build()).addContent(overwrite ? "以下の単語の読みを上書き登録しました" : "以下の単語の読みを登録しました").queue();
+                publish(event, event.getHook().sendMessageEmbeds(replayEmbedBuilder.build())
+                        .addContent(overwrite ? "以下の単語の読みを上書き登録しました" : "以下の単語の読みを登録しました"));
             } else {
                 getITTSLogger().error("Dictionary registration failure", error);
-                String errorMessage = error.getCause() != null ? error.getCause().getMessage() : error.getMessage();
-                event.getHook().sendMessage("辞書ファイルの読み込み中にエラーが発生しました: " + errorMessage).queue();
+                reply(event, "辞書ファイルの読み込み中にエラーが発生しました。", true);
             }
         }, getAsyncExecutor());
 
@@ -250,11 +248,9 @@ public class DictCommand extends BaseCommand {
 
         LegacySaveDataLayer legacySaveDataLayer = SaveDataManager.getInstance().getLegacySaveDataLayer();
         if (legacySaveDataLayer.getAllServerDictData(guildId).isEmpty()) {
-            event.reply("辞書は空です").setEphemeral(true).queue();
+            reply(event, "辞書は空です", true);
             return;
         }
-
-        event.deferReply(true).queue();
 
         CompletableFuture.supplyAsync(() -> {
 
@@ -264,10 +260,10 @@ public class DictCommand extends BaseCommand {
 
         }, getHeavyExecutor()).whenCompleteAsync((data, error) -> {
             if (error == null) {
-                event.getHook().sendFiles(FileUpload.fromData(data, guildId + "_dict.json")).setEphemeral(true).queue();
+                event.getHook().editOriginalAttachments(FileUpload.fromData(data, guildId + "_dict.json")).setContent("").queue();
             } else {
                 getITTSLogger().error("Dictionary download failure", error);
-                event.getHook().sendMessage("辞書ファイルのダウンロード中にエラーが発生しました").setEphemeral(true).queue();
+                reply(event, "辞書ファイルのダウンロード中にエラーが発生しました", true);
             }
         }, getAsyncExecutor());
     }
@@ -282,7 +278,7 @@ public class DictCommand extends BaseCommand {
 
         LegacyDictData dictData = legacySaveDataLayer.getServerDictData(guildId, word);
         if (dictData == null) {
-            event.reply("未登録の単語です").setEphemeral(true).queue();
+            reply(event, "未登録の単語です", true);
             return;
         }
 
@@ -293,7 +289,7 @@ public class DictCommand extends BaseCommand {
         replayEmbedBuilder.setTitle("削除された単語と読み");
         addDictWordAndReadingField(replayEmbedBuilder, word, dictData.getRead());
 
-        event.replyEmbeds(replayEmbedBuilder.build()).addContent("以下の単語を辞書から削除しました").queue();
+        publish(event, event.getHook().sendMessageEmbeds(replayEmbedBuilder.build()).addContent("以下の単語を辞書から削除しました"));
     }
 
     private void add(SlashCommandInteractionEvent event) {
@@ -303,18 +299,18 @@ public class DictCommand extends BaseCommand {
         String reading = Objects.requireNonNull(event.getOption("reading", OptionMapping::getAsString));
 
         if (word.isBlank() || reading.isBlank()) {
-            event.reply("単語と読みを空にすることはできません。").setEphemeral(true).queue();
+            reply(event, "単語と読みを空にすることはできません。", true);
             return;
         }
 
         if (word.length() > MAX_TEXT_LENGTH || reading.length() > MAX_TEXT_LENGTH) {
-            event.reply(String.format("登録可能な最大文字数は%d文字です", MAX_TEXT_LENGTH)).setEphemeral(true).queue();
+            reply(event, String.format("登録可能な最大文字数は%d文字です", MAX_TEXT_LENGTH), true);
             return;
         }
 
         PatternValidator.ValidationResult validationResult = PatternValidator.validate(word);
         if (!validationResult.valid()) {
-            event.reply(validationResult.error()).setEphemeral(true).queue();
+            reply(event, validationResult.error(), true);
             return;
         }
 
@@ -331,7 +327,7 @@ public class DictCommand extends BaseCommand {
         replayEmbedBuilder.setTitle("登録された単語と読み");
         addDictWordAndReadingField(replayEmbedBuilder, word, reading);
 
-        event.replyEmbeds(replayEmbedBuilder.build()).addContent(overwrite ? "以下の単語の読みを上書き登録しました" : "以下の単語の読みを登録しました").queue();
+        publish(event, event.getHook().sendMessageEmbeds(replayEmbedBuilder.build()).addContent(overwrite ? "以下の単語の読みを上書き登録しました" : "以下の単語の読みを登録しました"));
     }
 
     private void addDictWordAndReadingField(EmbedBuilder builder, String word, String reading) {
@@ -369,7 +365,7 @@ public class DictCommand extends BaseCommand {
             replayEmbedBuilder.addField(dict.getName(), priority >= 0 ? ("有効 (" + (priority + 1) + ")") : "無効", false);
         });
 
-        event.replyEmbeds(replayEmbedBuilder.build()).setEphemeral(true).queue();
+        replyEmbed(event, replayEmbedBuilder.build(), true);
     }
 
     private void toggle(SlashCommandInteractionEvent event) {
@@ -384,20 +380,20 @@ public class DictCommand extends BaseCommand {
         Dictionary dic = dm.getDictionary(dictId, guildId);
 
         if (dic == null) {
-            event.reply("存在しない辞書です。").setEphemeral(true).queue();
+            reply(event, "存在しない辞書です。", true);
             return;
         }
 
         boolean preEnable = dm.isEnable(guildId, dictId);
 
         if (preEnable == enabled) {
-            event.reply(dic.getName() + "は既に" + enStr + "です。").setEphemeral(true).queue();
+            reply(event, dic.getName() + "は既に" + enStr + "です。", true);
             return;
         }
 
         dm.setEnable(guildId, dictId, enabled);
 
-        event.reply(dic.getName() + "を" + enStr + "にしました。").queue();
+        reply(event, dic.getName() + "を" + enStr + "にしました。", false);
     }
 
     @Override

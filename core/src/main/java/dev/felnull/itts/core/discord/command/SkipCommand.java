@@ -38,16 +38,16 @@ public class SkipCommand extends BaseCommand {
         TTSInstance ttsInstance = getTTSManager().getTTSInstance(guild.getIdLong());
 
         if (ttsInstance == null) {
-            event.reply("現在VCに接続していません。").setEphemeral(true).queue();
+            reply(event, "現在VCに接続していません。", true);
             return;
         }
 
         int skipCt = ttsInstance.skipAll();
 
         if (skipCt >= 1) {
-            event.reply(skipCt + "個の読み上げをスキップしました。").queue();
+            reply(event, skipCt + "個の読み上げをスキップしました。", false);
         } else {
-            event.reply("現在読み上げていません。").setEphemeral(true).queue();
+            reply(event, "現在読み上げていません。", true);
         }
     }
 }

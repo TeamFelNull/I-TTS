@@ -57,10 +57,16 @@ public class ConnectControl {
      */
     private final Map<Long, AutoDisconnecter> autoDisconnecters = new Long2ObjectOpenHashMap<>();
 
+    /** 音声とメッセージを別々に処理すると入退室を追い越すため、同じキューを使う。 */
+    private final GuildEventQueue events = new GuildEventQueue();
+
     protected DiscordEventAdaptor getAdaptor() {
         return adaptor;
     }
 
+    GuildEventQueue events() {
+        return events;
+    }
 
     private void startAutoDisconnecter(long guildId) {
         AutoDisconnecter disconnecter = null;
@@ -271,8 +277,7 @@ public class ConnectControl {
      */
     protected final class DiscordEventAdaptor extends ListenerAdapter {
 
-        @Override
-        public void onGuildVoiceUpdate(@NotNull GuildVoiceUpdateEvent event) {
+        void handleVoiceUpdate(GuildVoiceUpdateEvent event) {
             AudioChannelUnion joinCh = event.getChannelJoined();
             AudioChannelUnion leftCh = event.getChannelLeft();
 
@@ -318,7 +323,7 @@ public class ConnectControl {
             AudioChannelUnion selfCh = audioManager.getConnectedChannel();
 
             // ユーザーが参加してきたときの再接続
-            if (autoDisMode.isReconnect() && joinCh != null && selfCh == null) {
+            if (autoDisMode.isReconnect() && joinCh != null && selfCh == null && !isNoUser(joinCh)) {
                 TTSChannelPair reconnectChannel = repo
                         .getBotStateData(guildId, ITTSRuntime.getInstance().getBot().getBotId())
                         .getReconnectChannelPair();
@@ -359,13 +364,7 @@ public class ConnectControl {
                 long botId = ITTSRuntime.getInstance().getBot().getBotId();
                 Map<Long, BotStateData> allData = SaveDataManager.getInstance().getRepository().getAllBotStateData(botId);
 
-                allData.forEach((guildId, data) -> {
-                    try {
-                        startUpReconnect(guildId, data);
-                    } catch (Exception ex) {
-                        ITTSRuntime.getInstance().getLogger().error("Reconnection process failed: {}", "GuildID:" + guildId, ex);
-                    }
-                });
+                allData.forEach((guildId, data) -> events.submit(guildId, () -> startUpReconnect(guildId, data)));
 
             }, ITTSRuntime.getInstance().getAsyncWorkerExecutor());
         }
@@ -417,7 +416,11 @@ public class ConnectControl {
             return new ImmortalityTimer.ImmortalityTimerTask() {
                 @Override
                 public void run() {
-                    execute();
+                    if (!events.submit(guildId, AutoDisconnecter.this::execute)) {
+                        synchronized (autoDisconnecters) {
+                            autoDisconnecters.remove(guildId, AutoDisconnecter.this);
+                        }
+                    }
                 }
             };
         }
@@ -441,6 +444,9 @@ public class ConnectControl {
                 return;
             }
 
+            synchronized (autoDisconnecters) {
+                autoDisconnecters.remove(guildId, this);
+            }
             DataRepository repo = SaveDataManager.getInstance().getRepository();
             AutoDisconnectMode autoDisMode = repo.getServerData(guildId).getAutoDisconnectMode();
             TTSChannelPair ttsChannel = null;
@@ -459,6 +465,10 @@ public class ConnectControl {
             Guild guild = jda.getGuildById(guildId);
             if (guild != null) {
                 AudioManager audioManager = guild.getAudioManager();
+                AudioChannel connected = audioManager.getConnectedChannel();
+                if (!autoDisMode.isOn() || connected == null || !isNoUser(connected)) {
+                    return;
+                }
                 audioManager.closeAudioConnection();
             }
 
@@ -466,10 +476,6 @@ public class ConnectControl {
             if (autoDisMode.isReconnect() && ttsChannel != null) {
                 repo.getBotStateData(guildId, ITTSRuntime.getInstance().getBot().getBotId())
                         .setReconnectChannelPair(ttsChannel);
-            }
-
-            synchronized (autoDisconnecters) {
-                autoDisconnecters.remove(guildId);
             }
         }
     }

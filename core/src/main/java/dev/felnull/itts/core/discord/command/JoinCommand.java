@@ -65,13 +65,13 @@ public class JoinCommand extends BaseCommand {
         }
 
         if (joinTargetChannel == null) {
-            event.reply("VCに参加している状態で使用するか、チャンネルを指定する必要があります。").setEphemeral(true).queue();
+            reply(event, "VCに参加している状態で使用するか、チャンネルを指定する必要があります。", true);
             return;
         }
 
         AudioManager audioManager = guild.getAudioManager();
         if (audioManager.isConnected() && audioManager.getConnectedChannel() != null && audioManager.getConnectedChannel().getIdLong() == joinTargetChannel.getIdLong()) {
-            event.reply("すでに接続しています").setEphemeral(true).queue();
+            reply(event, "すでに接続しています", true);
             return;
         }
 
@@ -82,9 +82,9 @@ public class JoinCommand extends BaseCommand {
         } catch (InsufficientPermissionException ex) {
             if (ex.getPermission() == Permission.VOICE_CONNECT) {
 
-                event.reply(joinTargetChannel.getAsMention() + "に接続する権限がありません。").setEphemeral(true).queue();
+                reply(event, joinTargetChannel.getAsMention() + "に接続する権限がありません。", true);
             } else {
-                event.reply(joinTargetChannel.getAsMention() + "接続に失敗しました。").setEphemeral(true).queue();
+                reply(event, joinTargetChannel.getAsMention() + "接続に失敗しました。", true);
             }
             return;
         }
@@ -105,6 +105,6 @@ public class JoinCommand extends BaseCommand {
             sb.append("誰もチャンネルに参加しない場合は自動的に切断します。");
         }
 
-        event.reply(sb.toString()).queue();
+        reply(event, sb.toString(), false);
     }
 }

@@ -14,6 +14,7 @@ import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import net.dv8tion.jda.api.utils.messages.MessageCreateData;
+import net.dv8tion.jda.api.utils.messages.MessageEditData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -74,7 +75,7 @@ public class InfoCommand extends BaseCommand {
                 .addComponents(ActionRow.of(Button.of(ButtonStyle.LINK, SOURCE_URL, "Source")))
                 .build()) {
 
-            e.reply(messageCreateData).setEphemeral(true).queue();
+            e.getHook().editOriginal(MessageEditData.fromCreateData(messageCreateData)).setContent("").queue();
         }
     }
 
@@ -90,7 +91,7 @@ public class InfoCommand extends BaseCommand {
 
         ossEmbedBuilder.addField("VoiceTextWebAPI", "cloud.voicetext.jp", false);
 
-        e.replyEmbeds(ossEmbedBuilder.build()).setEphemeral(true).queue();
+        replyEmbed(e, ossEmbedBuilder.build(), true);
     }
 
     private void work(SlashCommandInteractionEvent e) {
@@ -106,6 +107,6 @@ public class InfoCommand extends BaseCommand {
         workEmbedBuilder.addField("読み上げサーバー数", ttsManager.getTTSCount() + "個", false);
         workEmbedBuilder.addField("利用者数", ttsManager.getUserCount() + "人", false);
 
-        e.replyEmbeds(workEmbedBuilder.build()).setEphemeral(true).queue();
+        replyEmbed(e, workEmbedBuilder.build(), true);
     }
 }

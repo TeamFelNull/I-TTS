@@ -50,12 +50,12 @@ public class VnickCommand extends BaseCommand {
 
         if (name == null) {
             sud.setNickName(null);
-            event.reply("自分の読み上げユーザ名をリセットしました。").setEphemeral(true).queue();
+            reply(event, "自分の読み上げユーザ名をリセットしました。", true);
         } else if (name.isBlank()) {
-            event.reply("名前を空にすることはできません。リセットするには名前を指定せずに実行してください。").setEphemeral(true).queue();
+            reply(event, "名前を空にすることはできません。リセットするには名前を指定せずに実行してください。", true);
         } else {
             sud.setNickName(name);
-            event.reply("自分の読み上げユーザ名を変更しました。").setEphemeral(true).queue();
+            reply(event, "自分の読み上げユーザ名を変更しました。", true);
         }
 
     }

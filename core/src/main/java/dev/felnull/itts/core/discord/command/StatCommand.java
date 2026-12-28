@@ -41,7 +41,7 @@ public class StatCommand extends BaseCommand {
     public void commandInteraction(SlashCommandInteractionEvent event) {
         StatisticsRepository repo = StatisticsManager.getInstance().getRepository();
         if (repo == null) {
-            event.reply(StatisticsManager.getInstance().isEnabled() ? UNAVAILABLE : "統計機能は無効になっています").setEphemeral(true).queue();
+            reply(event, StatisticsManager.getInstance().isEnabled() ? UNAVAILABLE : "統計機能は無効になっています", true);
             return;
         }
 
@@ -54,7 +54,7 @@ public class StatCommand extends BaseCommand {
             sum = repo.sumCount(botId, serverId, null, null);
         } catch (IllegalStateException ex) {
             getITTSLogger().warn("Statistics unavailable", ex);
-            event.reply(UNAVAILABLE).setEphemeral(true).queue();
+            reply(event, UNAVAILABLE, true);
             return;
         }
 
@@ -64,7 +64,7 @@ public class StatCommand extends BaseCommand {
         builder.addField("累計文字数", sum.charCount() + "文字", true);
         builder.addField("累計メッセージ数", sum.messageCount() + "件", true);
 
-        event.replyEmbeds(builder.build()).setEphemeral(true).queue();
+        replyEmbed(event, builder.build(), true);
     }
 
     private String formatDuration(Duration duration) {

@@ -16,7 +16,6 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import net.dv8tion.jda.api.interactions.commands.build.SlashCommandData;
 import net.dv8tion.jda.api.interactions.commands.build.SubcommandData;
-import net.dv8tion.jda.api.utils.messages.MessageCreateBuilder;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -67,19 +66,19 @@ public class DenyCommand extends BaseCommand {
         User user = Objects.requireNonNull(event.getOption("user", OptionMapping::getAsUser));
 
         if (user.isBot()) {
-            event.reply(DiscordUtils.getEscapedName(guild, user) + "はBOTです。").setEphemeral(true).queue();
+            reply(event, DiscordUtils.getEscapedName(guild, user) + "はBOTです。", true);
             return;
         }
 
         LegacySaveDataLayer legacySaveDataLayer = SaveDataManager.getInstance().getLegacySaveDataLayer();
         LegacyServerUserData sud = legacySaveDataLayer.getServerUserData(guild.getIdLong(), user.getIdLong());
         if (!sud.isDeny()) {
-            event.reply("読み上げ拒否をされていないユーザです。").setEphemeral(true).queue();
+            reply(event, "読み上げ拒否をされていないユーザです。", true);
             return;
         }
 
         sud.setDeny(false);
-        event.reply(DiscordUtils.getEscapedName(guild, user) + "の読み上げ拒否を解除します。").setEphemeral(true).queue();
+        reply(event, DiscordUtils.getEscapedName(guild, user) + "の読み上げ拒否を解除します。", true);
     }
 
     private void show(SlashCommandInteractionEvent event) {
@@ -89,11 +88,9 @@ public class DenyCommand extends BaseCommand {
         List<Long> denyUsers = legacySaveDataLayer.getAllDenyUser(guild.getIdLong());
 
         if (denyUsers.isEmpty()) {
-            event.reply("読み上げ拒否されたユーザは存在しません。").setEphemeral(true).queue();
+            reply(event, "読み上げ拒否されたユーザは存在しません。", true);
             return;
         }
-
-        event.deferReply(true).queue();
 
         JDA jda = event.getJDA();
 
@@ -111,15 +108,12 @@ public class DenyCommand extends BaseCommand {
             }
 
             if (sb.isEmpty()) {
-                event.getHook().sendMessage("読み上げ拒否されたユーザの情報を取得できませんでした。").setEphemeral(true).queue();
+                reply(event, "読み上げ拒否されたユーザの情報を取得できませんでした。", true);
                 return;
             }
 
-            MessageCreateBuilder msg = new MessageCreateBuilder()
-                    .addContent("読み上げ拒否されたユーザ一覧\n")
-                    .addContent("```\n" + sb + "```");
-            event.getHook().sendMessage(msg.build()).setEphemeral(true).queue();
-        });
+            reply(event, "読み上げ拒否されたユーザ一覧\n```\n" + sb + "```", true);
+        }, failure -> reply(event, "読み上げ拒否されたユーザの情報を取得できませんでした。", true));
     }
 
     private void add(SlashCommandInteractionEvent event) {
@@ -128,18 +122,18 @@ public class DenyCommand extends BaseCommand {
         Objects.requireNonNull(user);
 
         if (user.isBot()) {
-            event.reply(DiscordUtils.getEscapedName(guild, user) + "はBOTです。").setEphemeral(true).queue();
+            reply(event, DiscordUtils.getEscapedName(guild, user) + "はBOTです。", true);
             return;
         }
 
         LegacySaveDataLayer legacySaveDataLayer = SaveDataManager.getInstance().getLegacySaveDataLayer();
         LegacyServerUserData sud = legacySaveDataLayer.getServerUserData(guild.getIdLong(), user.getIdLong());
         if (sud.isDeny()) {
-            event.reply("すでに読み上げ拒否をされているユーザです。").setEphemeral(true).queue();
+            reply(event, "すでに読み上げ拒否をされているユーザです。", true);
             return;
         }
 
         sud.setDeny(true);
-        event.reply(DiscordUtils.getEscapedName(guild, user) + "の読み上げ拒否します。").setEphemeral(true).queue();
+        reply(event, DiscordUtils.getEscapedName(guild, user) + "の読み上げ拒否します。", true);
     }
 }

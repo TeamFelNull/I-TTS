@@ -119,7 +119,7 @@ public class VoiceCommand extends BaseCommand {
             showEmbedBuilder.addField(cat.getName(), typeText.toString(), false);
         });
 
-        event.replyEmbeds(showEmbedBuilder.build()).setEphemeral(true).queue();
+        replyEmbed(event, showEmbedBuilder.build(), true);
     }
 
     /**
@@ -147,26 +147,26 @@ public class VoiceCommand extends BaseCommand {
         Optional<VoiceCategory> cat = vm.getVoiceCategory(odVc.getAsString());
 
         if (cat.isEmpty()) {
-            event.reply("存在しない読み上げカテゴリーです。").setEphemeral(true).queue();
+            reply(event, "存在しない読み上げカテゴリーです。", true);
             return;
         }
 
         Optional<VoiceType> vt = getVoiceType(cat.get(), odVt.getAsString(), styleId, vm.getAvailableVoiceTypes());
 
         if (vt.isEmpty()) {
-            event.reply("存在しない読み上げタイプです。").setEphemeral(true).queue();
+            reply(event, "存在しない読み上げタイプです。", true);
             return;
         }
 
         if (vt.get().getId().equals(serverUserData.getVoiceType())) {
-            event.reply("自分の読み上げ音声タイプは変更されませんでした。").setEphemeral(true).queue();
+            reply(event, "自分の読み上げ音声タイプは変更されませんでした。", true);
             return;
         }
 
         serverUserData.setVoiceType(vt.get().getId());
 
         String userName = mine ? "自分" : DiscordUtils.getEscapedName(guild, user);
-        event.reply(userName + "の読み上げ音声タイプを" + vt.get().getName() + "に変更しました。").setEphemeral(mine).queue();
+        reply(event, userName + "の読み上げ音声タイプを" + vt.get().getName() + "に変更しました。", mine);
     }
 
     /**
@@ -199,7 +199,7 @@ public class VoiceCommand extends BaseCommand {
         });
 
         String userName = mine ? "自分" : DiscordUtils.getEscapedName(guild, user);
-        event.reply(userName + "の現在の読み上げタイプは" + type + "です。").setEphemeral(mine).queue();
+        reply(event, userName + "の現在の読み上げタイプは" + type + "です。", mine);
     }
 
     @Override

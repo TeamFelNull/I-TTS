@@ -47,10 +47,10 @@ public class LeaveCommand extends BaseCommand {
             AudioChannelUnion connectedChannel = audioManager.getConnectedChannel();
 
             if (connectedChannel != null) {
-                event.reply(connectedChannel.getAsMention() + "から切断します。").queue();
+                reply(event, connectedChannel.getAsMention() + "から切断します。", false);
                 audioManager.closeAudioConnection();
             } else {
-                event.reply("切断できませんでした。").queue();
+                reply(event, "切断できませんでした。", false);
             }
 
         } else {
@@ -63,14 +63,14 @@ public class LeaveCommand extends BaseCommand {
             if (reconnectChannelPair != null) {
                 AudioChannel audioChannel = event.getJDA().getVoiceChannelById(reconnectChannelPair.speakAudioChannel());
                 if (audioChannel != null) {
-                    event.reply(audioChannel.getAsMention() + "への再接続予約を取り消しました。").queue();
+                    reply(event, audioChannel.getAsMention() + "への再接続予約を取り消しました。", false);
                     botStateData.setReconnectChannelPair(null);
                     reconnectFlg = true;
                 }
             }
 
             if (!reconnectFlg) {
-                event.reply("現在VCに接続していません。").setEphemeral(true).queue();
+                reply(event, "現在VCに接続していません。", true);
             }
         }
     }
