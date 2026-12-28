@@ -187,6 +187,7 @@ public class SaveDataManager {
                 }, ITTSRuntime.getInstance().getAsyncWorkerExecutor()).whenCompleteAsync((dataRepository, throwable) -> {
 
                     if (throwable == null) {
+                        errorCounter.set(0);
                         repository.set(dataRepository);
                         LOGGER.info("Repository was reloaded");
                     } else {
