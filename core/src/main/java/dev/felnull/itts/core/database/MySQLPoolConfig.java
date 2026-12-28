@@ -28,6 +28,13 @@ public final class MySQLPoolConfig {
         config.setJdbcUrl(String.format("jdbc:mysql://%s:%d/%s", host, port, databaseName));
         config.setUsername(user);
         config.setPassword(password);
+        config.setConnectionTimeout(5_000);
+        config.setValidationTimeout(2_000);
+        config.setKeepaliveTime(30_000);
+        config.setMaxLifetime(300_000);
+        config.addDataSourceProperty("connectTimeout", "5000");
+        config.addDataSourceProperty("socketTimeout", "10000");
+        config.addDataSourceProperty("tcpKeepAlive", "true");
         return config;
     }
 }
