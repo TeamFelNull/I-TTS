@@ -169,6 +169,19 @@ public final class DataRepositoryImpl implements DataRepository {
     @Override
     public void init() {
         try {
+            initialize();
+        } catch (RuntimeException | Error failure) {
+            try {
+                dispose();
+            } catch (RuntimeException | Error closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
+        }
+    }
+
+    private void initialize() {
+        try {
             this.dao.init();
         } catch (RuntimeException e) {
             throw new RuntimeException("DAO initialization failure", e);
