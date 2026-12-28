@@ -5,6 +5,7 @@ import dev.felnull.itts.core.savedata.dao.ServerUserKey;
 import dev.felnull.itts.core.savedata.repository.ServerUserData;
 import org.jetbrains.annotations.Nullable;
 
+import java.sql.Connection;
 import java.util.OptionalInt;
 
 /**
@@ -44,13 +45,13 @@ final class ServerUserDataImpl extends RecordData<ServerUserKey, ServerUserDataR
     }
 
     @Override
-    protected RecordData<ServerUserKey, ServerUserDataRecord>.InitRecordContext getInitRecordContext() {
-        int serverKeyId = repository.getServerKeyData().getId(serverId);
-        int userKeyId = repository.getUserKeyData().getId(userId);
+    protected RecordData<ServerUserKey, ServerUserDataRecord>.InitRecordContext getInitRecordContext(Connection con) {
+        int serverKeyId = repository.getServerKeyData().getId(con, serverId);
+        int userKeyId = repository.getUserKeyData().getId(con, userId);
         ServerUserKey serverUserKey = new ServerUserKey(serverKeyId, userKeyId);
 
         return new InitRecordContext(dao().serverUserDataTable(), serverUserKey, () -> {
-            OptionalInt voiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(INITIAL_VOICE_TYPE);
+            OptionalInt voiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(con, INITIAL_VOICE_TYPE);
             return new ServerUserDataRecord(
                     voiceTypeKeyId.isPresent() ? voiceTypeKeyId.getAsInt() : null,
                     INITIAL_DENY,
@@ -64,7 +65,7 @@ final class ServerUserDataImpl extends RecordData<ServerUserKey, ServerUserDataR
         return sqlProcReturnable(con -> {
             OptionalInt voiceType = dao().serverUserDataTable().selectVoiceType(con, recordId());
             if (voiceType.isPresent()) {
-                return repository.getVoiceTypeKeyData().getKey(voiceType.getAsInt());
+                return repository.getVoiceTypeKeyData().getKey(con, voiceType.getAsInt());
             } else {
                 return null;
             }
@@ -74,7 +75,7 @@ final class ServerUserDataImpl extends RecordData<ServerUserKey, ServerUserDataR
     @Override
     public void setVoiceType(@Nullable String voiceType) {
         sqlProc(con -> {
-            OptionalInt voiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(voiceType);
+            OptionalInt voiceTypeKeyId = repository.getVoiceTypeKeyData().getIdNullable(con, voiceType);
             dao().serverUserDataTable().updateVoiceType(con, recordId(), voiceTypeKeyId.isPresent() ? voiceTypeKeyId.getAsInt() : null);
         });
     }

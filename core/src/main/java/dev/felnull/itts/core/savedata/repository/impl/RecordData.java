@@ -27,7 +27,7 @@ abstract class RecordData<K extends Record, T extends Record> extends SaveDataBa
 
     void init() {
         try (Connection con = dao().getConnection()) {
-            initRecord(con, getInitRecordContext());
+            initRecord(con, getInitRecordContext(con));
         } catch (Throwable throwable) {
             IllegalStateException e = new IllegalStateException("Record initialization failure", throwable);
             this.repository.fireErrorEvent(e);
@@ -55,7 +55,7 @@ abstract class RecordData<K extends Record, T extends Record> extends SaveDataBa
         recordId = table.selectRecordByKey(connection, key).orElseThrow().getId();
     }
 
-    protected abstract InitRecordContext getInitRecordContext();
+    protected abstract InitRecordContext getInitRecordContext(Connection connection);
 
     protected int recordId() {
         return recordId;

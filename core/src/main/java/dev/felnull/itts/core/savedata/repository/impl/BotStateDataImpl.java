@@ -7,6 +7,7 @@ import dev.felnull.itts.core.savedata.repository.BotStateData;
 import dev.felnull.itts.core.tts.TTSChannelPair;
 import org.jetbrains.annotations.Nullable;
 
+import java.sql.Connection;
 import java.util.Optional;
 import java.util.OptionalInt;
 
@@ -32,9 +33,9 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
     }
 
     @Override
-    protected RecordData<ServerBotKey, BotStateDataRecord>.InitRecordContext getInitRecordContext() {
-        int serverKeyId = repository.getServerKeyData().getId(serverId);
-        int botKeyId = repository.getBotKeyData().getId(botId);
+    protected RecordData<ServerBotKey, BotStateDataRecord>.InitRecordContext getInitRecordContext(Connection connection) {
+        int serverKeyId = repository.getServerKeyData().getId(connection, serverId);
+        int botKeyId = repository.getBotKeyData().getId(connection, botId);
         ServerBotKey serverBotKey = new ServerBotKey(serverKeyId, botKeyId);
 
         return new InitRecordContext(dao().botStateDataTable(), serverBotKey, () ->
@@ -50,8 +51,8 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
                 return null;
             }
 
-            Long speakAudioChannel = repository.getChannelKeyData().getKey(connectedChannel.get().speakAudioChannelKey());
-            Long readTextChannel = repository.getChannelKeyData().getKey(connectedChannel.get().readTextChannelKey());
+            Long speakAudioChannel = repository.getChannelKeyData().getKey(connection, connectedChannel.get().speakAudioChannelKey());
+            Long readTextChannel = repository.getChannelKeyData().getKey(connection, connectedChannel.get().readTextChannelKey());
 
             if (speakAudioChannel != null && readTextChannel != null) {
                 return new TTSChannelPair(speakAudioChannel, readTextChannel);
@@ -66,8 +67,8 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
         sqlProc(connection -> {
             TTSChannelKeyPair ttsChannelKeyPair;
             if (connectedChannel != null) {
-                int speakAudioChannelKey = repository.getChannelKeyData().getId(connectedChannel.speakAudioChannel());
-                int readTextChannelKey = repository.getChannelKeyData().getId(connectedChannel.readTextChannel());
+                int speakAudioChannelKey = repository.getChannelKeyData().getId(connection, connectedChannel.speakAudioChannel());
+                int readTextChannelKey = repository.getChannelKeyData().getId(connection, connectedChannel.readTextChannel());
                 ttsChannelKeyPair = new TTSChannelKeyPair(speakAudioChannelKey, readTextChannelKey);
             } else {
                 ttsChannelKeyPair = null;
@@ -85,8 +86,8 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
                 return null;
             }
 
-            Long speakAudioChannel = repository.getChannelKeyData().getKey(reconnectChannel.get().speakAudioChannelKey());
-            Long readTextChannel = repository.getChannelKeyData().getKey(reconnectChannel.get().readTextChannelKey());
+            Long speakAudioChannel = repository.getChannelKeyData().getKey(connection, reconnectChannel.get().speakAudioChannelKey());
+            Long readTextChannel = repository.getChannelKeyData().getKey(connection, reconnectChannel.get().readTextChannelKey());
 
             if (speakAudioChannel != null && readTextChannel != null) {
                 return new TTSChannelPair(speakAudioChannel, readTextChannel);
@@ -101,8 +102,8 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
         sqlProc(connection -> {
             TTSChannelKeyPair ttsChannelKeyPair;
             if (reconnectChannel != null) {
-                int speakAudioChannelKey = repository.getChannelKeyData().getId(reconnectChannel.speakAudioChannel());
-                int readTextChannelKey = repository.getChannelKeyData().getId(reconnectChannel.readTextChannel());
+                int speakAudioChannelKey = repository.getChannelKeyData().getId(connection, reconnectChannel.speakAudioChannel());
+                int readTextChannelKey = repository.getChannelKeyData().getId(connection, reconnectChannel.readTextChannel());
                 ttsChannelKeyPair = new TTSChannelKeyPair(speakAudioChannelKey, readTextChannelKey);
             } else {
                 ttsChannelKeyPair = null;
@@ -116,7 +117,7 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
         return sqlProcReturnable(connection -> {
             OptionalInt channelKeyId = dao().botStateDataTable().selectSpeakAudioChannel(connection, recordId());
             if (channelKeyId.isPresent()) {
-                return repository.getChannelKeyData().getKey(channelKeyId.getAsInt());
+                return repository.getChannelKeyData().getKey(connection, channelKeyId.getAsInt());
             } else {
                 return null;
             }
@@ -126,7 +127,7 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
     @Override
     public void setSpeakAudioChannel(@Nullable Long channelId) {
         sqlProc(connection -> {
-            OptionalInt channelKey = repository.getChannelKeyData().getIdNullable(channelId);
+            OptionalInt channelKey = repository.getChannelKeyData().getIdNullable(connection, channelId);
             dao().botStateDataTable().updateSpeakAudioChannel(connection, recordId(), channelKey.isPresent() ? channelKey.getAsInt() : null);
         });
     }
@@ -136,7 +137,7 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
         return sqlProcReturnable(connection -> {
             OptionalInt channelKeyId = dao().botStateDataTable().selectReadAroundTextChannel(connection, recordId());
             if (channelKeyId.isPresent()) {
-                return repository.getChannelKeyData().getKey(channelKeyId.getAsInt());
+                return repository.getChannelKeyData().getKey(connection, channelKeyId.getAsInt());
             } else {
                 return null;
             }
@@ -146,7 +147,7 @@ class BotStateDataImpl extends RecordData<ServerBotKey, BotStateDataRecord> impl
     @Override
     public void setReadAroundTextChannel(@Nullable Long channelId) {
         sqlProc(connection -> {
-            OptionalInt channelKey = repository.getChannelKeyData().getIdNullable(channelId);
+            OptionalInt channelKey = repository.getChannelKeyData().getIdNullable(connection, channelId);
             dao().botStateDataTable().updateReadAroundTextChannel(connection, recordId(), channelKey.isPresent() ? channelKey.getAsInt() : null);
         });
     }

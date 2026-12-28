@@ -14,9 +14,9 @@ import org.jetbrains.annotations.Nullable;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
@@ -53,7 +53,7 @@ public final class StatisticsRepositoryImpl implements StatisticsRepository {
     /**
      * エラーリスナー
      */
-    private final Set<StatisticsRepoErrorListener> errorListeners = new HashSet<>();
+    private final Set<StatisticsRepoErrorListener> errorListeners = new CopyOnWriteArraySet<>();
 
     /**
      * 破棄済みフラグ
@@ -71,6 +71,19 @@ public final class StatisticsRepositoryImpl implements StatisticsRepository {
 
     @Override
     public void init() {
+        try {
+            initialize();
+        } catch (RuntimeException | Error failure) {
+            try {
+                dispose();
+            } catch (RuntimeException | Error closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
+        }
+    }
+
+    private void initialize() {
         try {
             dao.init();
         } catch (RuntimeException e) {

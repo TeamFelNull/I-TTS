@@ -13,10 +13,10 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -150,7 +150,7 @@ public final class DataRepositoryImpl implements DataRepository {
     /**
      * 登録済みエラーリスナー
      */
-    private final Set<RepoErrorListener> errorListeners = new HashSet<>();
+    private final Set<RepoErrorListener> errorListeners = new CopyOnWriteArraySet<>();
 
     /**
      * 破棄済みかどうか
@@ -168,6 +168,19 @@ public final class DataRepositoryImpl implements DataRepository {
 
     @Override
     public void init() {
+        try {
+            initialize();
+        } catch (RuntimeException | Error failure) {
+            try {
+                dispose();
+            } catch (RuntimeException | Error closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
+        }
+    }
+
+    private void initialize() {
         try {
             this.dao.init();
         } catch (RuntimeException e) {
@@ -310,7 +323,7 @@ public final class DataRepositoryImpl implements DataRepository {
     @Override
     public @NotNull @Unmodifiable Map<Long, TTSChannelPair> getAllConnectedChannel(long botId) {
         try (Connection connection = dao.getConnection()) {
-            return dao.botStateDataTable().selectAllConnectedChannelPairByBotKeyId(connection, botKeyData.getId(botId));
+            return dao.botStateDataTable().selectAllConnectedChannelPairByBotKeyId(connection, botKeyData.getId(connection, botId));
         } catch (Exception e) {
             fireErrorEvent(e);
             throw new RuntimeException(e);
@@ -323,7 +336,7 @@ public final class DataRepositoryImpl implements DataRepository {
     @Override
     public @NotNull @Unmodifiable List<Long> getAllDenyUser(long serverId) {
         try (Connection connection = dao.getConnection()) {
-            return dao.serverUserDataTable().selectAllDenyUser(connection, serverKeyData.getId(serverId));
+            return dao.serverUserDataTable().selectAllDenyUser(connection, serverKeyData.getId(connection, serverId));
         } catch (Exception e) {
             fireErrorEvent(e);
             throw new RuntimeException(e);
@@ -336,7 +349,7 @@ public final class DataRepositoryImpl implements DataRepository {
     @Override
     public @NotNull @Unmodifiable List<DictionaryUseEntry> getAllDictionaryUseData(long serverId) {
         try (Connection connection = dao.getConnection()) {
-            return dao.dictionaryUseDataTable().selectAll(connection, serverKeyData.getId(serverId));
+            return dao.dictionaryUseDataTable().selectAll(connection, serverKeyData.getId(connection, serverId));
         } catch (Exception e) {
             fireErrorEvent(e);
             throw new RuntimeException(e);
@@ -348,10 +361,9 @@ public final class DataRepositoryImpl implements DataRepository {
 
     @Override
     public @NotNull @Unmodifiable Map<Long, BotStateData> getAllBotStateData(long botId) {
+        List<Long> allServerIdList;
         try (Connection connection = dao.getConnection()) {
-            List<Long> allServerIdList = dao.botStateDataTable().selectAll(connection, botKeyData.getId(botId));
-            return allServerIdList.stream().map(it -> Pair.of(it, getBotStateData(it, botId)))
-                    .collect(Collectors.toMap(Pair::getLeft, Pair::getRight));
+            allServerIdList = dao.botStateDataTable().selectAll(connection, botKeyData.getId(connection, botId));
         } catch (Exception e) {
             fireErrorEvent(e);
             throw new RuntimeException(e);
@@ -359,6 +371,8 @@ public final class DataRepositoryImpl implements DataRepository {
             fireErrorEvent(throwable);
             throw throwable;
         }
+        return allServerIdList.stream().map(it -> Pair.of(it, getBotStateData(it, botId)))
+                .collect(Collectors.toMap(Pair::getLeft, Pair::getRight));
     }
 
     /**
