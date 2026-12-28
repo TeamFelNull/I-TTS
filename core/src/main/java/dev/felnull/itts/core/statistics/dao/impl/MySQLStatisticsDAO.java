@@ -2,6 +2,7 @@ package dev.felnull.itts.core.statistics.dao.impl;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import dev.felnull.itts.core.database.MySQLPoolConfig;
 import org.intellij.lang.annotations.Language;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -81,14 +82,7 @@ class MySQLStatisticsDAO extends BaseStatisticsDAO {
 
     @Override
     protected HikariDataSource createDataSource() {
-        HikariConfig config = new HikariConfig();
-        config.setPoolName("I-TTS Statistics Pool");
-        config.setConnectionTestQuery("SELECT 1");
-        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        config.setJdbcUrl(String.format("jdbc:mysql://%s:%d/%s", host, port, databaseName));
-        config.setUsername(user);
-        config.setPassword(password);
-
+        HikariConfig config = MySQLPoolConfig.create("I-TTS Statistics Pool", host, port, databaseName, user, password);
         return new HikariDataSource(config);
     }
 
